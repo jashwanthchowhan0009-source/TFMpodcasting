@@ -24,7 +24,7 @@
   <link rel="preload" href="fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/intro-poster.jpg" as="image">
-  <link rel="stylesheet" href="styles.css?v=20261203b">
+  <link rel="stylesheet" href="styles.css?v=20261203d">
   <script>
     /* Loader failsafe. Runs before anything else and does not depend on main.js:
        if the page has not revealed itself after 3 s, or a script/stylesheet fails to load,
@@ -68,7 +68,8 @@
 <body data-page="home">
   <div class="loader" aria-hidden="true">
     <div class="loader-inner">
-      <p class="loader-word">Opening the office</p>
+      <p class="loader-word"><img src="media/av-mark.png" width="267" height="504" alt="">A&amp;V Venture House presents</p>
+      <p class="loader-lines"><span><i>One table.</i></span><span><i>Two microphones.</i></span><span><i>No slides.</i></span></p>
       <p class="loader-pct">0%</p>
       <div class="loader-bar"><i></i></div>
     </div>
@@ -137,7 +138,7 @@
       </div>
     </section>
 
-    <section class="block desk" id="about" aria-labelledby="aboutTitle" data-scene="About us">
+    <section class="block desk is-sand" id="about" aria-labelledby="aboutTitle" data-scene="About us">
       <div class="about-grid">
         <div class="panel about-copy">
           <p class="label">About us</p>
@@ -160,8 +161,22 @@
       </div>
     </section>
 
+    <section class="block desk founders" aria-labelledby="foundersTitle" data-scene="The founders">
+      <div class="founders-grid">
+        <figure class="founders-art">
+          <img src="media/founders-illustration.jpg" width="1000" height="1000" loading="lazy" decoding="async" alt="Illustrated portrait of the two founders of The Founder Mafia in dark suits on a yellow background">
+        </figure>
+        <div class="founders-copy">
+          <p class="label">The founders</p>
+          <h2 class="title-pill" id="foundersTitle">Two founders. One table.</h2>
+          <p class="lede">Phanindra Aarav, founder and host, and Vamshi Mallam, co-founder, built The Founder Mafia so founders could tell the real story — and help the next one build.</p>
+          <div class="pill-row"><a class="pill is-solid btn" href="enter.html#book">Join TFM · ₹999</a><a class="pill btn" href="#team">Meet the crew</a></div>
+        </div>
+      </div>
+    </section>
 
-    <section class="block desk" aria-labelledby="crewTitle" data-scene="The crew">
+
+    <section class="block desk is-sand" aria-labelledby="crewTitle" data-scene="The crew">
       <div class="block-head"><h2 class="title-pill" id="crewTitle">The team</h2><p>The people who run the table and everything around it.</p></div>
       <ul class="team" id="team"></ul>
     </section>
@@ -363,6 +378,6 @@
     <button class="round" type="button" aria-label="Scroll down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 
-  <script type="module" src="main.js?v=20261203b"></script>
+  <script type="module" src="main.js?v=20261203d"></script>
 </body>
 </html>

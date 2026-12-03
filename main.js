@@ -1,6 +1,6 @@
-import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261203b';
-import * as S from './stickers.js?v=20261203b';
-import { mountSky, doodle } from './doodles.js?v=20261203b';
+import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261203d';
+import * as S from './stickers.js?v=20261203d';
+import { mountSky, doodle } from './doodles.js?v=20261203d';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1105,16 +1105,54 @@ function anchors() {
 
 function transitions() {
   if (reduceMotion) return;
+  const curtain = $('.loader');
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
-    if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin || (url.pathname === location.pathname && url.hash) || a.hasAttribute('download')) return;
     e.preventDefault();
+    // the sand curtain rises from below, then the next page lifts it away
+    if (curtain) {
+      curtain.classList.add('from-below');
+      void curtain.offsetHeight;
+      curtain.classList.remove('from-below');
+    }
+    document.body.classList.add('is-leaving');
     document.body.classList.remove('is-ready');
-    setTimeout(() => { location.href = url.href; }, 380);
+    setTimeout(() => { location.href = url.href; }, 720);
   });
-  addEventListener('pageshow', (e) => { if (e.persisted) document.body.classList.add('is-ready'); });
+  addEventListener('pageshow', (e) => { if (e.persisted) { document.body.classList.remove('is-leaving'); document.body.classList.add('is-ready'); } });
+}
+
+/* ── Big titles rise letter by letter as they come into view ── */
+
+function splitTitles() {
+  const heads = $$('h2.title-pill, .booth-title, .pf-line, .founders-copy h2');
+  for (const h of heads) {
+    if (h.dataset.split || h.children.length) continue;
+    const text = h.textContent.trim();
+    h.dataset.split = '1';
+    h.setAttribute('aria-label', text);
+    let i = 0;
+    h.innerHTML = '<span class="st-t">' + text.split(/(\s+)/).map((w) => (/^\s+$/.test(w) ? ' ' : `<span class="st-w" aria-hidden="true">${[...w].map((c) => `<span class="st-l" style="--i:${i++}">${esc(c)}</span>`).join('')}</span>`)).join('') + '</span>';
+  }
+  if (reduceMotion || !('IntersectionObserver' in window)) { heads.forEach((h) => h.classList.add('st-in')); return; }
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) if (en.isIntersecting) { en.target.classList.add('st-in'); io.unobserve(en.target); }
+  }, { rootMargin: '0px 0px -8% 0px' });
+  heads.forEach((h) => io.observe(h));
+}
+
+/* ── Nav links: a doodle pops out under each link on hover ── */
+
+function navDoodles() {
+  const map = { home: 'mic', about: 'bulb', enter: 'key', community: 'heart', book: 'coin' };
+  $$('.nav-pills .pill[data-nav]').forEach((a, i) => {
+    const kind = map[a.dataset.nav];
+    if (!kind || a.querySelector('.nav-doodle')) return;
+    a.insertAdjacentHTML('beforeend', `<span class="nav-doodle" aria-hidden="true">${doodle(kind, 40 + i)}</span>`);
+  });
 }
 
 // Start the loader first, then build each part of the page on its own:
@@ -1123,7 +1161,7 @@ loader();
 for (const [name, fn] of [
   ['chrome', chrome], ['film', mountFilm], ['2d', mount2D], ['doodles', () => mountSky({ still: reduceMotion })], ['spaces', mountSpaces], ['objects', mountObjects], ['home', mountHome],
   ['enter', mountEnter], ['team', mountTeam], ['community', mountCommunity], ['forms', mountForms], ['resume-seat', resumeSeat], ['cinema', mountCinema],
-  ['chapters', mountChapters], ['anchors', anchors], ['transitions', transitions], ['reveals', reveals],
+  ['chapters', mountChapters], ['anchors', anchors], ['transitions', transitions], ['split', splitTitles], ['nav-doodles', navDoodles], ['reveals', reveals],
 ]) {
   try { fn(); } catch (err) { console.error(`[tfm] ${name} failed`, err); }
 }
