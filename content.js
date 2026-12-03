@@ -32,7 +32,7 @@ export const company = 'A&V Venture House Pvt. Ltd.';
 export const booking = {
   endpoint: 'https://script.google.com/macros/s/AKfycbygL9iljUvXrUfY-F9o8Pf0MDRqX66mnPdTqQgSqCdcSrW7AZUYcLc_uE56tBk_RbpaAw/exec',            // e.g. 'https://script.google.com/macros/s/AKfy…/exec'
   price: 999,              // ₹ one-time TFM Community membership
-  event: 'TFM Community membership — Season 01',
+  event: 'TFM Community membership + Ideathon',
   date: 'To be announced',
   venue: 'To be announced',
   capacity: 0,             // total seats; 0 hides the "seats left" counter
@@ -86,6 +86,7 @@ export const meetups = [
 // Enter the Mafia page.
 export const faqs = [
   { q: 'Who can book a seat?', a: 'Young founders, students and builders who want to hear how companies really get built. One seat is for one person.' },
+  { q: 'How do I register for the Ideathon?', a: 'Join the TFM community. Every member who completes the ₹999 membership is registered for the Ideathon automatically — there is no separate form. Dates and time will be announced here and shared with members.' },
   { q: 'What does the ₹999 membership include?', a: 'Membership of The Founder Mafia community. It is a one-time fee that gives you a seat at our live recordings — where you hear the host and the guest talk it through and ask your own question — and a place among the founders, guests and members around the table.' },
   { q: 'When do I get the date and venue?', a: 'Every confirmed seat gets the date and venue by email before the recording.' },
   { q: 'How do I pay?', a: 'Register with your details first. Then pay the one-time ₹999 membership fee securely through Razorpay to confirm it.' },

@@ -1738,3 +1738,23 @@ body:not(.is-ready) .doodle > svg { scale: 0; opacity: 0; }
   .pf-brand, .pf-venture { grid-column: 1 / -1; }
   .pro-foot .pf-bottom { flex-direction: column; align-items: flex-start; }
 }
+
+/* ── Ideathon card on the booking booth ── */
+.ideathon {
+  position: relative; display: grid; gap: 10px; padding: clamp(20px, 2.2vw, 30px); border-radius: 24px; overflow: hidden;
+  background: radial-gradient(120% 80% at 100% 0%, rgba(240, 163, 90, 0.22), transparent 55%), radial-gradient(90% 70% at 0% 100%, rgba(224, 51, 95, 0.25), transparent 60%), #151515;
+  box-shadow: inset 0 0 0 2px rgba(240, 163, 90, 0.35), 8px 10px 0 rgba(21, 8, 12, 0.45);
+}
+.idea-by { font: 700 0.62rem var(--display); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(245, 235, 208, 0.7); }
+.idea-title { font: 900 clamp(2.2rem, 4.2vw, 3.6rem) var(--display); line-height: 0.9; letter-spacing: -0.02em; text-transform: uppercase; color: #fff; }
+.idea-kind { font-size: 0.98rem; color: #f3c25a; font-weight: 600; }
+.idea-steps { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 700 0.66rem var(--display); letter-spacing: 0.2em; text-transform: uppercase; color: rgba(245, 235, 208, 0.85); }
+.idea-steps span + span::before { content: '•'; margin-right: 14px; color: #e0335f; }
+.idea-prize { display: grid; gap: 2px; margin-top: 4px; padding: 12px 16px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px rgba(243, 194, 90, 0.55); }
+.idea-prize b { font: 900 clamp(1.9rem, 3.4vw, 2.8rem) var(--display); line-height: 1; background: linear-gradient(180deg, #ffe08a, #f0a335); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.idea-prize span { font-size: 0.9rem; color: rgba(245, 235, 208, 0.85); }
+.idea-facts { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 4px; font-size: 0.92rem; color: rgba(245, 235, 208, 0.85); }
+.idea-facts li::before { content: '♦'; margin-right: 8px; color: #e0335f; font-size: 0.75em; }
+.idea-facts li:first-child { font: 700 0.7rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #fff; }
+.booth-copy .booth-title { font-size: clamp(2.2rem, 3.5vw, 3.5rem); line-height: 0.95; }
+@media (min-width: 821px) { .booth-copy { gap: 14px; } .ideathon { gap: 8px; padding: 20px 24px; } .idea-title { font-size: clamp(2rem, 3.2vw, 3rem); } }
