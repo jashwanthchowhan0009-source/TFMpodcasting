@@ -1993,3 +1993,8 @@ body .topbar .nav-pills .pill.nav-book:hover { background: #fff !important; }
 .topbar { box-shadow: 0 1px 0 rgba(245, 235, 208, 0.08) !important; }
 .nav-doodle { display: none !important; }
 @media (max-width: 820px) { body .topbar .nav-pills .pill:not(.x):not(.y):not(.z) { font-size: 1.05rem !important; } body .topbar .nav-pills .pill.nav-book:not(.x):not(.y):not(.z) { margin: 12px 0 0; } }
+/* header: content centred in a taller bar, a little more air */
+body .topbar { height: 72px !important; padding-top: 0 !important; padding-bottom: 0 !important; align-items: center !important; }
+body .topbar .nav-pills { gap: clamp(24px, 2.8vw, 44px) !important; align-items: center !important; }
+body .topbar .nav-pills .pill:not(.nav-book):not(.x):not(.y):not(.z) { min-height: 72px !important; }
+@media (max-width: 820px) { body .topbar { height: 64px !important; } body .topbar .nav-pills .pill:not(.nav-book):not(.x):not(.y):not(.z) { min-height: 52px !important; } }
