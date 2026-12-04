@@ -1,4 +1,4 @@
-import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261204d';
+import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261204e';
 import * as S from './stickers.js?v=20261204d';
 import { mountSky, doodle } from './doodles.js?v=20261204d';
 

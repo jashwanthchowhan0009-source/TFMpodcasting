@@ -113,6 +113,6 @@ export const team = [
     about: 'Understanding money was the beginning. Understanding business became the next chapter. With a background in wealth management, I now focus on entrepreneurship, business development, and creating value from opportunities.',
     links: [['LinkedIn', 'https://www.linkedin.com/in/vamshimallam/']],
   },
-  { name: 'Jashwanth Chowhan', role: 'Creative Lead', bio: 'Shapes how the show looks, sounds and lands online.', photo: 'media/jashwanth-chowhan.jpg', links: [['LinkedIn', 'https://www.linkedin.com/in/jashwanth-chowhan-312934289/']] },
+  { name: 'Jashwanth Chowhan', role: 'Creative Lead', bio: 'Shapes how the show looks, sounds and lands online.', photo: 'media/jashwanth-chowhan-2.jpg', links: [['LinkedIn', 'https://www.linkedin.com/in/jashwanth-chowhan-312934289/']] },
   { name: 'Arjun Sabavath', role: 'Core team', bio: '', photo: 'media/arjun-sabavath.jpg' },
 ];
