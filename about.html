@@ -2,12 +2,187 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>About us — The Founder Mafia</title>
-  <meta name="robots" content="noindex">
-  <link rel="canonical" href="https://thefoundermafia.com/index.html#about">
-  <meta http-equiv="refresh" content="0; url=index.html#about">
-  <script>location.replace('index.html#about');</script>
-  <style>body{background:#5c0117;color:#f5ebd0;font:16px system-ui;display:grid;place-items:center;min-height:100vh;margin:0}a{color:inherit}</style>
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <meta name="description" content="About The Founder Mafia: a long-form podcast and a family of founders building in India, and the team behind it.">
+  <meta name="theme-color" content="#93032e">
+  <meta property="og:title" content="About us — The Founder Mafia">
+  <meta property="og:description" content="About The Founder Mafia: a long-form podcast and a family of founders building in India, and the team behind it.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="img/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="canonical" href="https://thefoundermafia.com/about.html">
+  <meta property="og:url" content="https://thefoundermafia.com/about.html">
+  <meta property="og:site_name" content="The Founder Mafia">
+  <meta property="og:image" content="https://thefoundermafia.com/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://thefoundermafia.com/img/og.jpg">
+  <link rel="preload" href="fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="img/tfm-logo.png" as="image">
+  <link rel="stylesheet" href="styles.css?v=20261204c">
+  <script>
+    /* Loader failsafe. Runs before anything else and does not depend on main.js:
+       if the page has not revealed itself after 8 s, or a script/stylesheet fails to load,
+       the loader is forced to 100% and dismissed. main.js calls window.__tfmReady() when it
+       reveals the page normally, which stands this down. */
+    (function () {
+      document.documentElement.classList.add('js');
+      var done = false;
+      function reveal() {
+        if (done) return;
+        if (!document.body) { document.addEventListener('DOMContentLoaded', reveal); return; }
+        done = true;
+        var pct = document.querySelector('.loader-pct');
+        var bar = document.querySelector('.loader');
+        if (pct) pct.textContent = '100%';
+        if (bar) bar.style.setProperty('--load', 100);
+        document.body.classList.add('is-ready');
+      }
+      window.__tfmReady = function () { done = true; };
+      setTimeout(reveal, 8000);
+      window.addEventListener('error', function (e) {
+        var t = e.target;
+        if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) { setTimeout(reveal, 300); }
+      }, true);
+    })();
+  </script>
+  <noscript><style>.loader { display: none !important; } .drop { opacity: 1 !important; translate: none !important; scale: none !important; }</style></noscript>
 </head>
-<body><p><a href="index.html#about">About us has moved — continue</a></p></body>
+<body data-page="about">
+  <div class="loader" aria-hidden="true">
+    <div class="loader-inner">
+      <p class="loader-word"><img src="media/av-mark.png" width="267" height="504" alt="">A&amp;V Venture House presents</p>
+      <p class="loader-lines"><span><i>One table.</i></span><span><i>Two microphones.</i></span><span><i>No slides.</i></span></p>
+      <p class="loader-pct">0%</p>
+      <div class="loader-bar"><i></i></div>
+    </div>
+  </div>
+  <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a class="pill progress-pill" href="index.html" aria-label="The Founder Mafia, home">
+      <span class="fill" aria-hidden="true"></span>
+      <span>Scroll the office <span class="pct">0%</span></span>
+      <span class="site">The Founder Mafia</span>
+    </a>
+    <nav class="nav-pills" aria-label="Main">
+      <a class="pill" href="index.html" data-nav="home">Home</a>
+      <a class="pill" href="about.html" data-nav="about">About Us</a>
+      <a class="pill" href="community.html" data-nav="community">Community</a>
+      <a class="pill" href="enter.html" data-nav="enter">Enter the Mafia</a>
+      <a class="pill nav-book" href="enter.html#book" data-nav="book">Join TFM · ₹999</a>
+    </nav>
+    <button class="pill menu-pill" type="button" aria-expanded="false">Menu</button>
+  </header>
+
+  <main id="main">
+    <section class="page-hero desk" aria-labelledby="aboutPageTitle" data-scene="About us">
+      <div class="hero-pill page-pill drop" style="--d:0">
+        <img class="hero-logo" src="img/tfm-logo.png" width="679" height="662" alt="">
+        <h1 class="wordmark" id="aboutPageTitle">About us</h1>
+      </div>
+      <p class="page-sub">The show, the founders, and the crew who run the table.</p>
+      <div class="scallop" aria-hidden="true"><div class="marquee"><ul><li>Podcast</li><li>Founder family</li><li>Not a course</li><li>Not an accelerator</li><li>Live sit-downs</li><li>On the record</li><li>Numbers, not adjectives</li><li>No slides</li></ul><ul><li>Podcast</li><li>Founder family</li><li>Not a course</li><li>Not an accelerator</li><li>Live sit-downs</li><li>On the record</li><li>Numbers, not adjectives</li><li>No slides</li></ul></div></div>
+    </section>
+
+    <section class="block desk is-sand" id="about" aria-labelledby="aboutTitle" data-scene="About us">
+      <div class="about-grid">
+        <div class="panel about-copy">
+          <p class="label">About us</p>
+          <h2 id="aboutTitle">From the mic to the market</h2>
+          <p class="lede">The Founder Mafia is a long-form podcast and a family of founders building in India.</p>
+          <p>Every episode is one founder at one table, telling the story the pitch deck leaves out: the first hires, the money that almost didn’t come, the product that had to die.</p>
+          <p>Around the show sits the family — listeners who come to live recordings, founders who return as mentors, and guests who keep helping the next guest.</p>
+        </div>
+        <div class="panel about-sheet">
+          <p class="label">The show at a glance</p>
+          <dl class="info-sheet">
+            <div><dt>Show</dt><dd>The Founder Mafia</dd></div>
+            <div><dt>Host</dt><dd>Phanindra Aarav</dd></div>
+            <div><dt>Format</dt><dd>Long-form, one founder, one table</dd></div>
+            <div><dt>Tracks</dt><dd>♠ Story · ♥ Speed · ♦ Spine</dd></div>
+            <div><dt>Where</dt><dd>YouTube and Spotify</dd></div>
+            <div><dt>Published by</dt><dd>A&amp;V Venture House</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="block desk founders" aria-labelledby="foundersTitle" data-scene="The founders">
+      <div class="founders-grid">
+        <figure class="founders-art">
+          <img src="media/founders-illustration.jpg" width="1000" height="1000" loading="lazy" decoding="async" alt="Illustrated portrait of the two founders of The Founder Mafia in dark suits on a yellow background">
+        </figure>
+        <div class="founders-copy">
+          <p class="label">The founders</p>
+          <h2 class="title-pill" id="foundersTitle">Two founders. One table.</h2>
+          <p class="lede">Phanindra Aarav, founder and host, and Vamshi Mallam, co-founder, built The Founder Mafia so founders could tell the real story — and help the next one build.</p>
+          <div class="pill-row"><a class="pill is-solid btn" href="#team">Meet the crew</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block desk is-sand" aria-labelledby="crewTitle" data-scene="The crew">
+      <div class="block-head"><h2 class="title-pill" id="crewTitle">The team</h2><p>The people who run the table and everything around it.</p></div>
+      <ul class="team" id="team"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer pro-foot" aria-label="Site footer" data-scene="Footer">
+    <div class="pf-cta desk">
+      <div>
+        <p class="pf-kicker">Until the next sit-down</p>
+        <h2 class="pf-line">See you at the table.</h2>
+        <p class="pf-sub">A long-form podcast and a family of founders building in India. One table, two microphones, no slides.</p>
+      </div>
+      <div class="pf-actions">
+        <a class="pill is-solid btn" href="enter.html">Enter the Mafia</a>
+        <a class="pill btn" href="https://av-venture.vercel.app" target="_blank" rel="noopener">A&amp;V Venture House ↗</a>
+      </div>
+    </div>
+
+    <div class="pf-grid desk">
+      <div class="pf-brand">
+        <a class="pf-logo" href="index.html"><img src="img/tfm-logo.png" width="679" height="662" alt=""><span>The Founder Mafia</span></a>
+        <p>A long-form podcast and a family of founders building in India. One table, two microphones, no slides.</p>
+        <p class="pf-social" data-socials></p>
+      </div>
+      <nav class="pf-col" aria-label="Explore">
+        <h3>Explore</h3>
+        <a href="index.html">Home</a>
+        <a href="about.html">About us</a>
+        <a href="community.html">Community</a>
+        <a href="enter.html">Enter the Mafia</a>
+      </nav>
+      <div class="pf-col pf-contact">
+        <h3>Contact</h3>
+        <a href="tel:+919666606975">+91 96666 06975</a>
+        <address>825 Premier Colony Ground, Lodha Signet 1,<br>Kalyan, Thane, Maharashtra, <span style="white-space:nowrap">India – 421204</span></address>
+      </div>
+      <a class="pf-venture" href="https://av-venture.vercel.app" target="_blank" rel="noopener" aria-label="A venture of A&amp;V Venture House — for investment">
+        <img src="media/av-mark.png" width="267" height="504" alt="">
+        <span><small>A venture of</small><b>A&amp;V Venture House</b><em>Visit the site ↗</em></span>
+      </a>
+    </div>
+
+    <div class="pf-bottom desk">
+      <p data-copyright>© 2026 A&amp;V Venture House Pvt. Ltd.</p>
+      <p data-last-update>Last update</p>
+      <button class="pf-top" type="button" data-top>Back to top <span aria-hidden="true">↑</span></button>
+    </div>
+  </footer>
+
+  <div class="spacebar">
+    <button class="pill" type="button">Press spacebar to scroll</button>
+    <button class="round" type="button" aria-label="Scroll down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+
+  <script type="module" src="main.js?v=20261204c"></script>
+</body>
 </html>

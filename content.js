@@ -95,18 +95,24 @@ export const faqs = [
 ]
 
 // Shown in the footer as "Last update".
-export const lastUpdate = '5 Nov 2026';
+export const lastUpdate = '4 Dec 2026';
 
 // About Us page: the team. Add one entry per person.
 // `photo` is optional, e.g. 'media/team-ravi.jpg'. Without one, the card shows their initials.
 // `bio` shows on the card; optional `about` opens under it with "Read more".
 export const team = [
-  { name: 'Phanindra Aarav', role: 'Founder & Host', bio: 'Runs the table and every conversation on it.', photo: 'media/phanindra-aarav.jpg' },
+  {
+    name: 'Phanindra Aarav', role: 'Founder & Host', photo: 'media/phanindra-aarav-2.jpg',
+    bio: 'Founder of A&V Venture House and host of The Founder Mafia.',
+    about: 'A second-time founder, named among the top 15 inspiring entrepreneurs of 2025 and awarded Emerging Startup of the Year by Jonty Rhodes. He sits across the table from founders and asks the questions they usually only hear off-mic.',
+    links: [['LinkedIn', 'https://www.linkedin.com/in/phanindra-aarav-k-investment-banker-850492216/'], ['Wiki', 'https://in-wikipedia.info/Phanindra_Aarav_K']],
+  },
   {
     name: 'Vamshi Mallam', role: 'Co-founder', photo: 'media/vamshi-mallam-2.jpg',
     bio: 'From wealth management to building businesses.',
     about: 'Understanding money was the beginning. Understanding business became the next chapter. With a background in wealth management, I now focus on entrepreneurship, business development, and creating value from opportunities.',
+    links: [['LinkedIn', 'https://www.linkedin.com/in/vamshimallam/']],
   },
-  { name: 'Jashwanth Chowhan', role: 'Creative Lead', bio: 'Shapes how the show looks, sounds and lands online.', photo: 'media/jashwanth-chowhan.jpg' },
+  { name: 'Jashwanth Chowhan', role: 'Creative Lead', bio: 'Shapes how the show looks, sounds and lands online.', photo: 'media/jashwanth-chowhan.jpg', links: [['LinkedIn', 'https://www.linkedin.com/in/jashwanth-chowhan-312934289/']] },
   { name: 'Arjun Sabavath', role: 'Core team', bio: '', photo: 'media/arjun-sabavath.jpg' },
 ];

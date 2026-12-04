@@ -1,6 +1,6 @@
-import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261203d';
-import * as S from './stickers.js?v=20261203d';
-import { mountSky, doodle } from './doodles.js?v=20261203d';
+import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261204c';
+import * as S from './stickers.js?v=20261204c';
+import { mountSky, doodle } from './doodles.js?v=20261204c';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -127,7 +127,7 @@ function mountFilm() {
 
 /* ── Loader: "Opening the office" ─────────────────────── */
 
-const LOADER_MAX_MS = 2800; // the loader never stays up longer than this
+const LOADER_MAX_MS = 7000; // never hold the title card longer than this
 
 function revealPage() {
   document.body.classList.add('is-ready');
@@ -157,7 +157,8 @@ function loader() {
   if (!el) { revealPage(); return; }
   const pct = $('.loader-pct', el);
   const seen = (() => { try { return sessionStorage.getItem('tfm-open') === '1'; } catch { return false; } })();
-  const minMs = reduceMotion || seen ? 250 : 1300;
+  // first open of the site: hold the title card long enough to read it
+  const minMs = seen ? 250 : 5500;
   const t0 = performance.now();
 
   // Real assets the first screen needs. Each one resolves on load, error or timeout.
@@ -395,6 +396,7 @@ function mountTeam() {
       <p class="member-role">${esc(p.role)}</p>
       ${p.bio ? `<p class="member-bio">${esc(p.bio)}</p>` : ''}
       ${p.about ? `<details class="member-more"><summary>Read more</summary><p>${esc(p.about)}</p></details>` : ''}
+      ${(p.links || []).length ? `<p class="member-links">${p.links.map(([l, u]) => { const h = safeUrl(u); return h ? `<a href="${esc(h)}" target="_blank" rel="noopener">${esc(l)} <span aria-hidden="true">↗</span></a>` : ''; }).join('')}</p>` : ''}
     </li>`;
   }).join('');
 }

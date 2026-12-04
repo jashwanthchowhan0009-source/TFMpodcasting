@@ -1818,3 +1818,26 @@ section.is-sand > * { position: relative; }
 .st-t { display: inline; }
 .loader-word { display: inline-flex; align-items: center; gap: 10px; opacity: 1 !important; }
 .loader-word img { width: auto; height: 34px; }
+
+/* team: profile links */
+.member-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-inline: 4px; }
+.member-links a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border-radius: 999px; text-decoration: none; font: 700 0.62rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sand); box-shadow: inset 0 0 0 1.5px rgba(245, 235, 208, 0.3); transition: background-color 0.25s, color 0.25s; }
+.member-links a:hover { background: var(--sand); color: #7f011f; }
+
+/* footer contact */
+.pf-contact address { font-style: normal; font-size: 0.92rem; line-height: 1.55; color: rgba(245, 235, 208, 0.78); }
+
+/* Community: what TFM is */
+.tfm-what { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); }
+.tfm-what li { display: grid; align-content: start; gap: 10px; padding: clamp(22px, 2.4vw, 32px); border-radius: 28px; background: #7f011f; color: var(--sand); box-shadow: 7px 9px 0 rgba(21, 8, 12, 0.3); transition: transform 0.5s cubic-bezier(.34, 1.56, .64, 1); }
+.tfm-what li:nth-child(even) { background: #4a0115; }
+.tfm-what li:hover { transform: translateY(-8px) rotate(-1deg); }
+.tfm-what h3 { font: 800 clamp(1.2rem, 1.6vw, 1.5rem) var(--display); text-transform: uppercase; }
+.tfm-what p { font-size: 0.98rem; color: rgba(245, 235, 208, 0.86); }
+.what-doodle { display: block; width: 72px; height: 72px; margin-bottom: 6px; }
+.what-doodle svg { width: 100%; height: 100%; filter: url(#tfm-boil); }
+.tfm-what-links { margin-top: clamp(24px, 4vh, 40px); }
+.is-sand .tfm-what-links .pill:not(.is-solid) { color: #7f011f; box-shadow: inset 0 0 0 2px rgba(127, 1, 31, 0.4); background: transparent !important; }
+@media (max-width: 1024px) { .tfm-what { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .tfm-what { grid-template-columns: 1fr; } }
+.is-sand .pill.is-solid { background: #7f011f !important; color: #f5ebd0 !important; }

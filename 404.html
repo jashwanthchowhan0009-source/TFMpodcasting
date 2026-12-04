@@ -24,10 +24,10 @@
   <link rel="preload" href="fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/tfm-logo.png" as="image">
-  <link rel="stylesheet" href="styles.css?v=20261203d">
+  <link rel="stylesheet" href="styles.css?v=20261204c">
   <script>
     /* Loader failsafe. Runs before anything else and does not depend on main.js:
-       if the page has not revealed itself after 3 s, or a script/stylesheet fails to load,
+       if the page has not revealed itself after 8 s, or a script/stylesheet fails to load,
        the loader is forced to 100% and dismissed. main.js calls window.__tfmReady() when it
        reveals the page normally, which stands this down. */
     (function () {
@@ -44,7 +44,7 @@
         document.body.classList.add('is-ready');
       }
       window.__tfmReady = function () { done = true; };
-      setTimeout(reveal, 3000);
+      setTimeout(reveal, 8000);
       window.addEventListener('error', function (e) {
         var t = e.target;
         if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) { setTimeout(reveal, 300); }
@@ -73,9 +73,9 @@
     </a>
     <nav class="nav-pills" aria-label="Main">
       <a class="pill" href="index.html" data-nav="home">Home</a>
-      <a class="pill" href="index.html#about" data-nav="about">About Us</a>
-      <a class="pill" href="enter.html" data-nav="enter">Enter the Mafia</a>
+      <a class="pill" href="about.html" data-nav="about">About Us</a>
       <a class="pill" href="community.html" data-nav="community">Community</a>
+      <a class="pill" href="enter.html" data-nav="enter">Enter the Mafia</a>
       <a class="pill nav-book" href="enter.html#book" data-nav="book">Join TFM · ₹999</a>
     </nav>
     <button class="pill menu-pill" type="button" aria-expanded="false">Menu</button>
@@ -104,11 +104,11 @@
       <div>
         <p class="pf-kicker">Until the next sit-down</p>
         <h2 class="pf-line">See you at the table.</h2>
-        <p class="pf-sub">Become a member of The Founder Mafia community — a one-time ₹999 membership.</p>
+        <p class="pf-sub">A long-form podcast and a family of founders building in India. One table, two microphones, no slides.</p>
       </div>
       <div class="pf-actions">
-        <a class="pill is-solid btn" href="enter.html#book">Join TFM · ₹999</a>
-        <a class="pill btn" href="av-venture-house.html#join">Join the family</a>
+        <a class="pill is-solid btn" href="enter.html">Enter the Mafia</a>
+        <a class="pill btn" href="https://av-venture.vercel.app" target="_blank" rel="noopener">A&amp;V Venture House ↗</a>
       </div>
     </div>
 
@@ -121,20 +121,18 @@
       <nav class="pf-col" aria-label="Explore">
         <h3>Explore</h3>
         <a href="index.html">Home</a>
-        <a href="index.html#about">About us</a>
-        <a href="enter.html">Enter the Mafia</a>
+        <a href="about.html">About us</a>
         <a href="community.html">Community</a>
+        <a href="enter.html">Enter the Mafia</a>
       </nav>
-      <nav class="pf-col" aria-label="Membership">
-        <h3>Membership</h3>
-        <a href="enter.html#book">Join the community</a>
-        <a href="enter.html#faq">Questions</a>
-        <a href="av-venture-house.html#join">Join the family</a>
-        <span data-contact></span>
-      </nav>
-      <a class="pf-venture" href="av-venture-house.html" aria-label="A venture of A&amp;V Venture House — for investment">
+      <div class="pf-col pf-contact">
+        <h3>Contact</h3>
+        <a href="tel:+919666606975">+91 96666 06975</a>
+        <address>825 Premier Colony Ground, Lodha Signet 1,<br>Kalyan, Thane, Maharashtra, <span style="white-space:nowrap">India – 421204</span></address>
+      </div>
+      <a class="pf-venture" href="https://av-venture.vercel.app" target="_blank" rel="noopener" aria-label="A venture of A&amp;V Venture House — for investment">
         <img src="media/av-mark.png" width="267" height="504" alt="">
-        <span><small>A venture of</small><b>A&amp;V Venture House</b><em>For investment</em></span>
+        <span><small>A venture of</small><b>A&amp;V Venture House</b><em>Visit the site ↗</em></span>
       </a>
     </div>
 
@@ -150,6 +148,6 @@
     <button class="round" type="button" aria-label="Scroll down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 
-  <script type="module" src="main.js?v=20261203d"></script>
+  <script type="module" src="main.js?v=20261204c"></script>
 </body>
 </html>
