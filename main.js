@@ -1,6 +1,6 @@
-import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261204o';
-import * as S from './stickers.js?v=20261204o';
-import { mountSky, doodle } from './doodles.js?v=20261204o';
+import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261204p';
+import * as S from './stickers.js?v=20261204p';
+import { mountSky, doodle } from './doodles.js?v=20261204p';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
