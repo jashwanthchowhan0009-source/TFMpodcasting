@@ -1,6 +1,6 @@
-import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261204e';
-import * as S from './stickers.js?v=20261204d';
-import { mountSky, doodle } from './doodles.js?v=20261204d';
+import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261204l';
+import * as S from './stickers.js?v=20261204l';
+import { mountSky, doodle } from './doodles.js?v=20261204l';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -356,6 +356,30 @@ function mountHome() {
       ${[S.dollar, S.rupee, S.collab][i % 3]()}
       <div><p class="label">${esc(t.sub)}</p><h3>${esc(t.name)}</h3><p>${esc(t.text)}</p></div>
     </article>`).join('');
+
+  // episodes as a calm grid of 16:9 cards, newest first
+  const eg = $('#episodeGrid');
+  if (eg) {
+    const thumbs = ['media/glimpse-mics.jpg', 'media/glimpse-empty-chair.jpg', 'media/glimpse-door.jpg', 'media/glimpse-funds.jpg'];
+    eg.innerHTML = episodes.map((ep, i) => {
+      const t = tracks[ep.track] || { suit: '', name: '' };
+      const url = safeUrl(ep.url);
+      const no = String(ep.number).padStart(2, '0');
+      const tag = url ? 'a' : 'div';
+      return `<${tag} class="ep-card${url ? '' : ' is-soon'}"${url ? ` href="${url}" target="_blank" rel="noopener"` : ''}>
+        <div class="ep-thumb"><img src="${thumbs[i % thumbs.length]}" alt="" width="600" height="510" loading="lazy" decoding="async"><span class="ep-no">TFM ${no}</span><span class="ep-play" aria-hidden="true"></span></div>
+        <p class="ep-meta"><span class="ep-track">${t.suit} ${esc(t.name)}</span><span>EP ${no}</span><span>${url ? 'Watch now' : 'Coming soon'}</span></p>
+        <h3 class="ep-title">${esc(ep.title)}</h3>
+        <p class="ep-guest">${esc(ep.guest)}${ep.company && ep.company !== '—' ? ` · ${esc(ep.company)}` : ''}</p>
+        <span class="ep-go">${url ? 'Watch episode <span aria-hidden="true">→</span>' : 'Recording soon'}</span>
+      </${tag}>`;
+    }).join('');
+  }
+  const pl = $('#platforms');
+  if (pl) pl.innerHTML = [['youtube', 'YouTube', 'Full episodes'], ['spotify', 'Spotify', 'Listen on the go'], ['instagram', 'Instagram', 'Clips and moments'], ['linkedin', 'LinkedIn', 'Founder notes']].map(([k, n, d]) => {
+    const u = safeUrl(links[k]);
+    return `<li>${u ? `<a href="${u}" target="_blank" rel="noopener">` : '<span class="is-soon">'}<b>${n}</b><small>${u ? d : 'Coming soon'}</small><i aria-hidden="true">${u ? '↗' : '·'}</i>${u ? '</a>' : '</span>'}</li>`;
+  }).join('');
 
   const tbody = $('#episodeRows');
   if (tbody) tbody.innerHTML = episodes.map((ep) => {
@@ -1130,7 +1154,7 @@ function transitions() {
 /* ── Big titles rise letter by letter as they come into view ── */
 
 function splitTitles() {
-  const heads = $$('h2.title-pill, .booth-title, .pf-line, .founders-copy h2');
+  const heads = $$('h2.title-pill, .booth-title, .pf-line, .founders-copy h2, .sec-title:not(.statement)');
   for (const h of heads) {
     if (h.dataset.split || h.children.length) continue;
     const text = h.textContent.trim();

@@ -122,7 +122,7 @@ export function mountSky({ still = false } = {}) {
   const seed0 = [...page].reduce((a, c) => a + c.charCodeAt(0), 0);
   const r = rng(seed0);
   const phone = matchMedia('(max-width: 820px)').matches;
-  const cast = phone ? CAST.slice(0, 9) : CAST.slice(0, 14);
+  const cast = phone ? CAST.slice(0, 5) : CAST.slice(0, 8);
 
   const sky = document.createElement('div');
   sky.className = 'doodle-sky';
