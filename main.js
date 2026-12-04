@@ -1,6 +1,6 @@
-import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261204c';
-import * as S from './stickers.js?v=20261204c';
-import { mountSky, doodle } from './doodles.js?v=20261204c';
+import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261204d';
+import * as S from './stickers.js?v=20261204d';
+import { mountSky, doodle } from './doodles.js?v=20261204d';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -127,7 +127,7 @@ function mountFilm() {
 
 /* ── Loader: "Opening the office" ─────────────────────── */
 
-const LOADER_MAX_MS = 7000; // never hold the title card longer than this
+const LOADER_MAX_MS = 11500; // never hold the title card longer than this
 
 function revealPage() {
   document.body.classList.add('is-ready');
@@ -158,7 +158,7 @@ function loader() {
   const pct = $('.loader-pct', el);
   const seen = (() => { try { return sessionStorage.getItem('tfm-open') === '1'; } catch { return false; } })();
   // first open of the site: hold the title card long enough to read it
-  const minMs = seen ? 250 : 5500;
+  const minMs = seen ? 250 : 10000;
   const t0 = performance.now();
 
   // Real assets the first screen needs. Each one resolves on load, error or timeout.
