@@ -1,6 +1,6 @@
-import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261204l';
-import * as S from './stickers.js?v=20261204l';
-import { mountSky, doodle } from './doodles.js?v=20261204l';
+import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261204o';
+import * as S from './stickers.js?v=20261204o';
+import { mountSky, doodle } from './doodles.js?v=20261204o';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -12,7 +12,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lenis = null;
 if (!reduceMotion) {
   import('./vendor/lenis.js')
-    .then(({ default: Lenis }) => { lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true, anchors: { offset: -80 } }); })
+    .then(({ default: Lenis }) => { lenis = new Lenis({ lerp: 0.13, wheelMultiplier: 1, smoothWheel: true, anchors: { offset: -80 } }); })
     .catch((err) => console.warn('[tfm] smooth scrolling unavailable, using native scroll', err));
 }
 const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
@@ -22,11 +22,12 @@ addEventListener('pointermove', (e) => {
 }, { passive: true });
 function frame(t) {
   lenis?.raf(t);
-  if (!reduceMotion) {
+  // pointer parallax: only touch styles while the pointer is actually easing somewhere
+  if (!reduceMotion && (Math.abs(pointer.x - pointer.sx) > 0.002 || Math.abs(pointer.y - pointer.sy) > 0.002)) {
     pointer.sx += (pointer.x - pointer.sx) * 0.07;
     pointer.sy += (pointer.y - pointer.sy) * 0.07;
-    document.documentElement.style.setProperty('--mx', pointer.sx.toFixed(4));
-    document.documentElement.style.setProperty('--my', pointer.sy.toFixed(4));
+    document.documentElement.style.setProperty('--mx', pointer.sx.toFixed(3));
+    document.documentElement.style.setProperty('--my', pointer.sy.toFixed(3));
   }
   requestAnimationFrame(frame);
 }
@@ -1024,6 +1025,8 @@ function mountCinema() {
       if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) continue;
       // 0 when the scene's top reaches the bottom of the screen, 1 when its bottom leaves the top
       const p = Math.min(1, Math.max(0, (vh - r.top) / (r.height + vh)));
+      if (s.lastP !== undefined && Math.abs(p - s.lastP) < 0.0004) continue; // nothing moved: no style writes
+      s.lastP = p;
       // shutter: closed → open to letterbox → closes again on the way out
       const open = smooth(0.12, 0.34, p) * (1 - smooth(0.84, 0.98, p));
       const bar = 50 - open * 39; // % of the frame each bar covers (50 = shut, 11 = 2.39:1-ish letterbox)
@@ -1034,7 +1037,8 @@ function mountCinema() {
       if (s.tc) {
         const f = Math.floor(p * 40 * fps);
         const pad = (n) => String(n).padStart(2, '0');
-        s.tc.textContent = `00:${pad(Math.floor(f / fps / 60))}:${pad(Math.floor(f / fps) % 60)}:${pad(f % fps)}`;
+        const tc = `00:${pad(Math.floor(f / fps / 60))}:${pad(Math.floor(f / fps) % 60)}:${pad(f % fps)}`;
+        if (tc !== s.lastTc) { s.lastTc = tc; s.tc.textContent = tc; }
       }
     }
     requestAnimationFrame(tick);

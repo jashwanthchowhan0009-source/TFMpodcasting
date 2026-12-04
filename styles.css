@@ -1958,3 +1958,22 @@ body .topbar .pill.progress-pill:not(.x):not(.y):not(.z):not(.w) { background: t
 .topbar .nav-pills { margin-left: auto; }
 @media (max-width: 820px) { .topbar.is-open .nav-pills, .topbar .nav-pills.is-open { background: #240009 !important; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(245, 235, 208, 0.1) !important; } }
 @media (max-width: 820px) { .topbar .menu-pill { margin-left: auto; } }
+
+/* ── Performance: nothing heavy repainting while you scroll ── */
+/* film grain: a static, unblended layer the GPU can keep as-is */
+body::after { inset: 0 !important; mix-blend-mode: normal !important; opacity: 0.05 !important; animation: none !important; z-index: 1 !important; }
+/* blurred drifting blobs were repainting the whole page */
+.ambient { display: none !important; }
+/* floating doodles: no live SVG filters, isolated on their own layers */
+.doodle > svg { filter: none !important; }
+.doodle { contain: layout paint style; }
+.doodle-sky { contain: strict; }
+.step-doodle svg, .what-doodle svg, .nav-doodle svg, .rules-coin svg { filter: none !important; }
+.rules-coin svg { filter: drop-shadow(0 16px 14px rgba(30, 0, 8, 0.4)) !important; }
+/* header: fully solid so nothing ghosts through it */
+.topbar { background: #240009 !important; }
+.cinema-img { filter: none !important; }
+/* letterbox bars move by transform only (no layout while scrolling) */
+.bars::before, .bars::after { height: 50% !important; transform: scaleY(calc(var(--bar, 11) / 50)); will-change: transform; }
+.bars::before { transform-origin: 50% 0; }
+.bars::after { transform-origin: 50% 100%; }

@@ -106,7 +106,7 @@ export function doodle(name, seed = 1) {
 // One shared filter makes every line "boil" a few times a second, like
 // hand-drawn animation. Reduced motion keeps the wobble but stops the boil.
 function boilFilter(still) {
-  const anim = still ? '' : '<animate attributeName="seed" values="1;3;5;7" dur="0.9s" calcMode="discrete" repeatCount="indefinite"/>';
+  const anim = '';
   return `<svg class="doodle-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="tfm-boil" x="-10%" y="-10%" width="120%" height="120%">
     <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1">${anim}</feTurbulence>
     <feDisplacementMap in="SourceGraphic" scale="3"/></filter></svg>`;
@@ -157,6 +157,12 @@ export function mountSky({ still = false } = {}) {
   actors.forEach((a) => { a.ox = 0; a.oy = 0; a.x = 0; a.y = 0; });
   // the landing banner and the intro film stay clear of doodles
   const clear = [...document.querySelectorAll('.hero, .film-sec .hero-film')];
+  // page-relative boxes, measured on load/resize only (never inside the animation frame)
+  let zones = [];
+  const measure = () => { zones = clear.map((el) => { const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top + scrollY, b: b.bottom + scrollY }; }); };
+  measure(); addEventListener('resize', measure); addEventListener('load', measure);
+  let sy0 = scrollY;
+  const clearBoxes = (sy) => zones.map((z) => ({ left: z.l, right: z.r, top: z.t - sy, bottom: z.b - sy }));
   const settle = () => {
     // keep doodles from touching: neighbours push each other apart, softly
     const n = actors.length;
@@ -174,7 +180,7 @@ export function mountSky({ still = false } = {}) {
         }
       }
     }
-    const boxes = clear.map((el) => el.getBoundingClientRect());
+    const boxes = clearBoxes(sy0);
     for (let i = 0; i < n; i++) {
       const a = actors[i];
       // ease toward this frame's push only — offsets fade as soon as they're clear of each other
@@ -190,7 +196,7 @@ export function mountSky({ still = false } = {}) {
   const wrapY = (y, vh) => { const span = vh + 240; let v = (y + 120) % span; if (v < 0) v += span; return v - 120; };
 
   const frame = (now) => {
-    const t = now / 1000, W = innerWidth, H = innerHeight, sy = scrollY;
+    const t = now / 1000, W = innerWidth, H = innerHeight, sy = scrollY; sy0 = sy;
     for (const a of actors) {
       const s = a.size;
       if (a.mode === 'arc') {
