@@ -2016,3 +2016,7 @@ body .topbar .nav-pills .pill:not(.nav-book):not(.x):not(.y):not(.z) { min-heigh
 @media (max-width: 1100px) { .poster-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 44px; } }
 @media (max-width: 820px) { .founders-grid.is-flip > .founders-art { order: 0; } }
 @media (prefers-reduced-motion: reduce) { .poster-wall figure { transition: none; } }
+
+/* between pages: a plain sand curtain, no title card */
+html.no-intro .loader-inner { display: none !important; }
+html.no-intro .loader { transition-duration: 0.6s; }

@@ -1,6 +1,6 @@
-import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261204q';
-import * as S from './stickers.js?v=20261204q';
-import { mountSky, doodle } from './doodles.js?v=20261204q';
+import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261216a';
+import * as S from './stickers.js?v=20261216a';
+import { mountSky, doodle } from './doodles.js?v=20261216a';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -159,7 +159,8 @@ function loader() {
   const pct = $('.loader-pct', el);
   const seen = (() => { try { return sessionStorage.getItem('tfm-open') === '1'; } catch { return false; } })();
   // first open of the site: hold the title card long enough to read it
-  const minMs = seen ? 250 : 10000;
+  const intro = !document.documentElement.classList.contains('no-intro');
+  const minMs = intro ? 10000 : 0;
   const t0 = performance.now();
 
   // Real assets the first screen needs. Each one resolves on load, error or timeout.
@@ -1148,6 +1149,7 @@ function transitions() {
       void curtain.offsetHeight;
       curtain.classList.remove('from-below');
     }
+    document.documentElement.classList.add('no-intro'); // the curtain carries no title card between pages
     document.body.classList.add('is-leaving');
     document.body.classList.remove('is-ready');
     setTimeout(() => { location.href = url.href; }, 720);
