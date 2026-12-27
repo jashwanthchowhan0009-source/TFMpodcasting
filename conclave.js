@@ -1,15 +1,15 @@
 // TFM Startup Conclave — registration portal.
 // Prices, date and venue live in content.js → conclave. The server keeps its own price list
 // (backend/apps-script.gs → CONCLAVE_PRICES), so change both together.
-import { booking, conclave as EV } from './content.js?v=20261228a';
-import qrcode from './vendor/qrcode.mjs';
+import { booking, conclave as EV } from './content.js?v=20261228b';
+import qrcode from './vendor/qrcode.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const app = $('#app');
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
-const SITE = 'https://thefoundermafia.com/conclave';
+const SITE = 'https://thefoundermafia.com/conclave.html';
 // /conclave?preview walks the whole flow without saving or paying and ends on a pass marked SAMPLE.
 const PREVIEW = new URLSearchParams(location.search).has('preview');
 
