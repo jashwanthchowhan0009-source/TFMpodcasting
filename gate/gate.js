@@ -1,7 +1,7 @@
 // TFM Gate — scans Conclave passes at the entrance.
 // Every scan is decided by the server, so two gates can't let the same pass in twice. If the network drops,
 // the guest list saved on this phone decides, and those entries are sent as soon as the connection is back.
-import { booking } from '../content.js?v=20261228f';
+import { booking } from '../content.js?v=20261228g';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -9,7 +9,7 @@ const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const db = { get(k, d) { try { return JSON.parse(localStorage.getItem(`tfm-gate-${k}`)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(`tfm-gate-${k}`, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(`tfm-gate-${k}`); } catch {} } };
 const TYPES = {
   attendee: ['Attendee Pass', '#93032e', '#f5ebd0'], vip: ['VIP Entry', '#151515', '#f0b64a'], startup: ['Startup Stall', '#1f49d1', '#fff'],
-  food: ['Food Stall', '#f2a320', '#151515'], pitch: ['Startup Pitching', '#0b6b47', '#fff'], speech: ['Speeches', '#c9b6f2', '#1d1233'],
+  food: ['Food Stall', '#f2a320', '#151515'], pitch: ['Startup Pitching', '#0b6b47', '#fff'],
 };
 const css = (t) => `--c:${(TYPES[t] || TYPES.attendee)[1]};--on:${(TYPES[t] || TYPES.attendee)[2]}`;
 const S = { code: db.get('code', ''), gate: db.get('gate', ''), guests: db.get('guests', []), queue: db.get('queue', []), online: true, demo: false, busy: false, last: '', lastAt: 0 };
@@ -264,7 +264,7 @@ function signIn(err = '') {
 
 /* ── demo: any QR code stands in for a pass ── */
 
-const DEMO = [['Asha Rao', 'attendee', 'Sample College', 1], ['Vikram Shah', 'vip', 'Sample Capital', 1], ['Neha Verma', 'startup', 'Sample Labs', 3], ['Imran Ali', 'food', 'Sample Kitchen', 2], ['Divya Nair', 'pitch', 'Sample Robotics', 1], ['Arun Das', 'speech', 'Sample Foundation', 1]].map(([n, t, o, a], i) => ({ id: `C-SAMPLE-000${i + 1}`, n, t, o, a, e: 0, l: 0, g: '', m: `000${i}` }));
+const DEMO = [['Asha Rao', 'attendee', 'Sample College', 1], ['Vikram Shah', 'vip', 'Sample Capital', 1], ['Neha Verma', 'startup', 'Sample Labs', 3], ['Imran Ali', 'food', 'Sample Kitchen', 2], ['Divya Nair', 'pitch', 'Sample Robotics', 1], ['Arun Das', 'attendee', 'Sample Foundation', 1]].map(([n, t, o, a], i) => ({ id: `C-SAMPLE-000${i + 1}`, n, t, o, a, e: 0, l: 0, g: '', m: `000${i}` }));
 const demoMap = new Map();
 const demoId = (text) => { if (!demoMap.has(text)) demoMap.set(text, DEMO[demoMap.size % DEMO.length].id); return demoMap.get(text); };
 async function demo(action, d) {

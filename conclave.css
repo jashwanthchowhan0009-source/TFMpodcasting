@@ -212,3 +212,17 @@ main { flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: clamp(1
 
 /* the night logo sits on brand night */
 .bar { padding-block: max(8px, env(safe-area-inset-top)) 8px; background: #151515; }
+
+/* a category that has reached its limit */
+.cat.is-full { cursor: default; }
+.cat.is-full .cat-art { opacity: .4; }
+.cat.is-full .btn, .cat.is-full:hover .btn { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; transform: none; }
+.cat.is-full:hover .cat-art img { transform: translateX(-54%); }
+.gate-list em { font-style: normal; font-size: .82em; padding: 1px 9px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px currentColor; }
+@media (min-width: 1100px) {
+  .cats:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cats:has(> :nth-child(3):last-child) .cat { min-height: 480px; }
+  .cats:has(> :nth-child(3):last-child) .cat-copy { grid-column: 1 / -1; grid-row: 1; padding-right: clamp(20px, 2.2vw, 32px); }
+  .cats:has(> :nth-child(3):last-child) .cat-art { grid-column: 2; grid-row: 1; }
+  .cats:has(> :nth-child(3):last-child) .cat-art img { height: 66%; }
+}

@@ -45,7 +45,7 @@ export const conclave = {
   date: '30 January 2027',
   city: 'Hyderabad',
   venue: '',               // fill in when confirmed; it then appears on every pass
-  prices: { attendee: 499, vip: 2999, startup: 10000, food: 10000, pitch: 8000, speech: 7500 },
+  prices: { attendee: 499, vip: 2999, startup: 10000, food: 10000, pitch: 8000 },
 };
 
 // Is the guest pitch form open? Set to false to show "Applications closed".
