@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /gate/
 
 Sitemap: https://thefoundermafia.com/sitemap.xml

@@ -1,7 +1,7 @@
 // TFM Startup Conclave — registration portal.
 // Prices, date and venue live in content.js → conclave. The server keeps its own price list
 // (backend/apps-script.gs → CONCLAVE_PRICES), so change both together.
-import { booking, conclave as EV } from './content.js?v=20261228b';
+import { booking, conclave as EV } from './content.js?v=20261228c';
 import qrcode from './vendor/qrcode.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -30,7 +30,7 @@ const ONEPAGER = (req) => ({ k: 'file', l: 'One-pager', t: 'file', wide: 1, opt:
 
 const TYPES = {
   attendee: {
-    gate: 'attend', name: 'Attendee Pass', piece: 'pawn', word: 'attend', c: '#93032e', tint: '#a51840', on: '#f5ebd0',
+    gate: 'attend', name: 'Attendee Pass', piece: 'pawn', word: 'guest', c: '#93032e', tint: '#a51840', on: '#f5ebd0',
     for: 'For students, founders and anyone who wants to be in the room.',
     ask: 'We’ll ask who you are and what you’re hoping to find.',
     you: YOU([{ k: 'who', l: 'You are a', t: 'pick', o: WHO, wide: 1 }]),
@@ -95,7 +95,7 @@ const TYPES = {
   speech: {
     gate: 'participate', name: 'Speeches', piece: 'king', word: 'speak', c: '#c9b6f2', tint: '#bba5ea', on: '#1d1233',
     for: 'Take the stage with a talk for founders and students.',
-    ask: 'We’ll ask for your topic, what the room will learn and your background.',
+    ask: 'We’ll ask for your topic and background. The team checks every talk before confirming it.',
     you: YOU([{ k: 'role', l: 'Designation', max: 80, auto: 'organization-title' }, { k: 'org', l: 'Company or organisation', max: 100, auto: 'organization' }]),
     more: { title: 'Your talk', sub: 'We build the stage schedule from this.', f: [
       { k: 'oneline', l: 'Topic', wide: 1, max: 160 },
@@ -105,6 +105,7 @@ const TYPES = {
       { k: 'link', l: 'LinkedIn', max: 200 },
       { k: 'past', l: 'Link to a past talk', opt: 1, wide: 1, max: 200 },
       { k: 'bio', l: 'Short introduction', t: 'area', wide: 1, max: 500, hint: 'Two or three sentences the host can read out.' },
+      { k: 'willing', l: 'Are you willing to pay to present a speech at the event?', t: 'pick', o: ['Yes', 'No'], wide: 1, hint: `Registration amount: ${inr(EV.prices.speech)}. You don’t pay now. The team checks your talk first and emails you a payment link if it’s approved.` },
     ] },
   },
 };
@@ -114,7 +115,8 @@ const GATES = {
   participate: { title: ['Bring something ', 'to the table.'], sub: 'Four ways to take part. Pick the one that matches what you’re bringing.' },
 };
 
-const state = { type: null, step: 0, v: {}, file: null, id: null, busy: false };
+const state = { type: null, step: 0, v: {}, file: null, id: null, key: null, busy: false };
+const isPhone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (matchMedia('(pointer: coarse)').matches && innerWidth < 900);
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
 $('[data-date]').textContent = EV.date;
@@ -148,8 +150,10 @@ async function drawCard(cv, d) {
   const px = 104, py = 196, pw = W - 208, ph = 700;
   g.save(); g.beginPath(); g.rect(px, py, pw, ph); g.clip();
   g.fillStyle = t.c; g.fillRect(px, py, pw, ph);
-  text(t.word, px - 16, py + 290, P(700)(370), t.tint, 'left', -24);
-  text(t.word, px + pw + 22, py + 640, P(700)(370), t.tint, 'right', -24);
+  g.letterSpacing = '-20px'; g.font = P(700)(300);
+  const big = Math.min(400, Math.round(300 * (pw + 60) / g.measureText(t.word).width));
+  text(t.word, px - 18, py + 290, P(700)(big), t.tint, 'left', -20);
+  text(t.word, px + pw + 34, py + 640, P(700)(big), t.tint, 'right', -20);
   g.restore();
   // the piece stands in the panel and breaks out of the top edge
   if (piece) {
@@ -179,7 +183,7 @@ async function drawCard(cv, d) {
   const org = [d.role, d.org].filter(Boolean).join(', ');
   if (org) { const [o, s] = fit(org, room, 32, 21, P(600)); text(o, left, two ? 1070 : 1056, P(600)(s), '#4b423d'); }
   text(EV.date, left, 1118, P(700)(30), ink);
-  const [vn, vs] = fit(EV.venue ? `${EV.venue}, ${EV.city}` : EV.city, room, 30, 22, P(600)); text(vn, left, 1158, P(600)(vs), '#4b423d');
+  const [vn, vs] = fit(`${EV.venue ? `${EV.venue}, ` : ''}${EV.city}${d.admits > 1 ? ` · Admits ${d.admits}` : ''}`, room, 30, 22, P(600)); text(vn, left, 1158, P(600)(vs), '#4b423d');
   // QR or its placeholder
   if (d.id) {
     const q = qrcode(0, 'M'); q.addData(d.url || SITE); q.make();
@@ -208,7 +212,7 @@ const show = (html, title) => { app.innerHTML = `<div class="view">${html}</div>
 const list = (g) => Object.values(TYPES).filter((t) => t.gate === g);
 
 function viewGates() {
-  const li = (g) => list(g).map((t) => `<li><b>${inr(t.price)}</b><span>${esc(t.name)}</span></li>`).join('');
+  const li = (g) => list(g).map((t) => `<li>${esc(t.name)}</li>`).join('');
   const art = (ps) => ps.map(([p, h, x]) => `<img src="media/conclave/${p}.webp" alt="" width="560" height="1064" style="height:${h}%;right:${x}%">`).join('');
   show(`
     <div class="head"><h1><i>Choose your</i> pass.</h1><p>${esc(EV.name)}, ${esc(EV.city)}. Are you coming to watch, or coming to present?</p></div>
@@ -234,7 +238,7 @@ function viewCats(g) {
     <div class="head"><a class="back" href="#"><span aria-hidden="true">←</span> Back</a><h1><i>${G.title[0]}</i>${G.title[1]}</h1><p>${G.sub}</p></div>
     <div class="cats">${list(g).map((t) => `
       <a class="cat" href="#register/${t.id}" style="--c:${t.c};--on:${t.on}">
-        <div class="cat-copy"><h2>${esc(t.name)}</h2><p class="cat-price">${inr(t.price)}</p><p>${esc(t.for)}</p><small>${esc(t.ask)}</small><span class="btn">Register ${arrow}</span></div>
+        <div class="cat-copy"><h2>${esc(t.name)}</h2><p>${esc(t.for)}</p><small>${esc(t.ask)}</small><span class="btn">Register ${arrow}</span></div>
         <div class="cat-art" aria-hidden="true"><img src="media/conclave/${t.piece}.webp" alt="" width="560" height="1064"></div>
       </a>`).join('')}</div>`, g === 'attend' ? 'Attendees Registration' : 'Participation & Presenters');
 }
@@ -265,15 +269,18 @@ function check(f) {
 }
 const mobile = (v) => { const d = String(v).replace(/\D/g, ''); return d.length === 12 && d.startsWith('91') ? d.slice(2) : d.length === 11 && d.startsWith('0') ? d.slice(1) : d; };
 
-function cardData() { const { name, org, role } = state.v; return { type: state.type, name: (name || '').trim(), org, role }; }
+function cardData() { const { name, org, role, people } = state.v; return { type: state.type, name: (name || '').trim(), org, role, admits: ['startup', 'food'].includes(state.type) ? Number(people) || 1 : 1 }; }
 
 function viewForm(id) {
   const t = TYPES[id];
-  if (state.type !== id) {
+  if (state.type !== id || state.link) {
     const s = store.get('tfm-conclave') || {};
-    state.type = id; state.step = 0; state.file = null; state.id = null;
+    state.type = id; state.step = 0; state.file = null; state.id = null; state.link = false;
     state.v = { ...(s.you || {}), ...(s[id] || {}) };
   }
+  layout(t);
+}
+function layout(t) {
   show(`
     <div class="head"><a class="back" href="#${t.gate}"><span aria-hidden="true">←</span> All ${t.gate === 'attend' ? 'attendee passes' : 'participation options'}</a><h1><i>${t.gate === 'attend' ? 'Your' : 'Register:'}</i> ${esc(t.name)}</h1></div>
     <div class="desk2">
@@ -286,13 +293,15 @@ function viewForm(id) {
 
 function step(focus) {
   const t = TYPES[state.type], box = $('.paper'), n = state.step;
-  const names = ['You', t.more.title, 'Pay'];
+  stopWaiting();
+  const review = t.id === 'speech' && !state.link;
+  const names = ['You', t.more.title, review ? 'Send' : 'Pay'];
   const head = `<ol class="steps">${names.map((s, i) => `<li class="${i === n ? 'is-now' : i < n ? 'is-done' : ''}"${i === n ? ' aria-current="step"' : ''}>${esc(s)}</li>`).join('')}</ol>`;
   if (n < 2) {
     const S = n === 0 ? { title: 'About you', sub: 'We use this to make your pass and reach you before the event.', f: t.you } : t.more;
     box.innerHTML = `${head}<form novalidate><h2 tabindex="-1">${esc(S.title)}</h2><p>${esc(S.sub)}</p><div class="grid">${S.f.map(field).join('')}</div>
       ${n === 0 ? '<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>' : ''}
-      <div class="acts">${n ? '<button class="btn is-line" type="button" data-prev>Back</button>' : ''}<button class="btn" type="submit">${n ? 'Review and pay' : 'Continue'}</button></div></form>`;
+      <div class="acts">${n ? '<button class="btn is-line" type="button" data-prev>Back</button>' : ''}<button class="btn" type="submit">${n ? 'Check your details' : 'Continue'}</button></div></form>`;
     const form = $('form', box);
     const mark = (f) => { const m = check(f), w = $(`[data-k="${f.k}"]`, form); w.classList.toggle('bad', !!m); $('.err', w).textContent = m; $$('input,select,textarea', w).forEach((e) => (m ? e.setAttribute('aria-invalid', 'true') : e.removeAttribute('aria-invalid'))); return m; };
     form.addEventListener('input', (e) => {
@@ -302,7 +311,7 @@ function step(focus) {
       state.v[k] = e.target.value;
       const f = S.f.find((x) => x.k === k);
       if (f && $(`[data-k="${k}"]`, form).classList.contains('bad')) mark(f);
-      if (['name', 'org', 'role'].includes(k)) drawCard($('.live canvas'), cardData());
+      if (['name', 'org', 'role', 'people'].includes(k)) drawCard($('.live canvas'), cardData());
     });
     form.addEventListener('change', (e) => {
       if (e.target.type !== 'file') return;
@@ -323,12 +332,11 @@ function step(focus) {
     });
   } else {
     const rows = [...t.you, ...t.more.f].map((f) => [f.l, f.t === 'file' ? state.file?.name : state.v[f.k]]).filter(([, v]) => v);
-    box.innerHTML = `${head}<h2 tabindex="-1">Check your details</h2><p>Your pass is issued with exactly these details.</p>
+    box.innerHTML = `${head}${state.link ? `<h2 tabindex="-1">${t.id === 'speech' ? 'Your talk is approved' : 'Finish your registration'}</h2><p>Complete the payment and your pass appears here.</p>` : `<h2 tabindex="-1">Check your details</h2><p>${review ? 'The team reads your talk exactly as written here.' : 'Your pass is issued with exactly these details.'}</p>`}
       <dl class="review">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-      <p class="total"><span>${esc(t.name)}</span><b>${inr(t.price)}</b></p>
-      <div class="acts"><button class="btn is-line" type="button" data-prev>Edit</button><button class="btn" type="button" data-pay>Pay ${inr(t.price)}</button></div>
+      <div class="acts"><button class="btn is-line" type="button" data-prev${state.link ? ' hidden' : ''}>Edit</button><button class="btn" type="button" data-pay>${payLabel()}</button></div>
       <p class="status" role="status"></p>
-      <p class="fine">You pay on Razorpay’s secure window: UPI, card or netbanking. Your pass appears here as soon as the payment is confirmed, and a copy goes to your email.</p>`;
+      <p class="fine">${review ? 'Nothing is charged now. If your talk is approved, we email you a private payment link, and your speaker pass follows the payment.' : `${isPhone ? 'Pay with any UPI app, card or netbanking through Razorpay.' : 'A Razorpay QR opens here. Scan it with any UPI app, or pay by card or netbanking.'} Your pass appears on this page as soon as the payment is confirmed, and a link to it goes to your email.`}</p>`;
     $('[data-prev]', box).onclick = () => { state.step = 1; step(true); };
     $('[data-pay]', box).onclick = pay;
   }
@@ -350,19 +358,22 @@ async function send(action, data) {
   try { res = await fetch(booking.endpoint, { method: 'POST', body: JSON.stringify({ action, ...data }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } }); text = await res.text(); } catch { throw new Error('We couldn’t reach the registration desk. Check your connection and try again.'); }
   let r; try { r = JSON.parse(text); } catch { throw new Error('The registration desk gave an unexpected answer. Please try again in a minute.'); }
   // the backend hasn't been updated for the Conclave yet: nothing was saved or charged
-  if (!r.ok && /Unknown endpoint|valid age/i.test(r.error || '')) throw new Error('Registrations open shortly. Nothing has been charged. Your details are kept on this phone, so come back and pay in one tap.');
+  if (!r.ok && /Unknown endpoint|valid age/i.test(r.error || '')) throw new Error('Registrations open shortly. Nothing has been charged. Your details are kept on this device, so you won’t have to type them again.');
   return r;
 }
 const asBase64 = (file) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(new Error('We couldn’t read your file. Attach it again.')); r.readAsDataURL(file); });
 let rzpLoad;
 const checkout = () => (window.Razorpay ? Promise.resolve() : (rzpLoad ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = () => { rzpLoad = null; no(new Error('The payment window couldn’t load. Turn off any ad-blocker for this site and try again.')); }; document.head.append(s); })));
 
+const payLabel = () => (state.type === 'speech' && !state.link ? 'Send for review' : 'Continue to payment');
+
 async function pay() {
   if (state.busy) return;
   const t = TYPES[state.type], btn = $('[data-pay]'), prev = $('[data-prev]'), out = $('.status');
   const say = (m, bad) => { if (out.isConnected) { out.textContent = m; out.classList.toggle('is-bad', !!bad); } };
-  const lock = (on, label) => { state.busy = on; btn.disabled = prev.disabled = on; btn.textContent = label || `Pay ${inr(t.price)}`; };
-  if (PREVIEW) { issue({ id: 'C-SAMPLE-0000', type: t.id, name: state.v.name, org: state.v.org, role: state.v.role, sample: true }); return; }
+  const lock = (on, label) => { state.busy = on; btn.disabled = prev.disabled = on; btn.textContent = label || payLabel(); };
+  if (PREVIEW && t.id === 'speech' && !state.link) { received('C-SAMPLE-0000'); return; }
+  if (PREVIEW) { payPanel({ ok: true, upi: `upi://pay?pa=sample@upi&pn=SAMPLE&am=${t.price}&cu=INR`, seconds: 1200 }); return; }
   lock(true, 'One moment…');
   try {
     if (!state.id) {
@@ -371,38 +382,133 @@ async function pay() {
       const file = state.file ? { name: state.file.name, data: await asBase64(state.file) } : null;
       const r = await send('conclave-register', { ...v, category: t.id, file });
       if (!r.ok) throw new Error(r.error || 'We couldn’t save your registration. Please try again.');
-      state.id = r.id;
+      state.id = r.id; state.key = r.key;
+      if (r.review) { state.busy = false; received(r.id); return; }
+      store.set('tfm-conclave-open', { id: r.id, key: r.key, at: Date.now() });
     }
-    say('Opening secure payment…');
-    const [o] = await Promise.all([send('conclave-order', { id: state.id }), checkout()]);
-    if (o.paid) { issue(o.pass); return; }
-    if (!o.ok) throw new Error(o.error || 'We couldn’t start the payment. Please try again.');
-    let settled = false;
-    const rzp = new window.Razorpay({
-      key: o.key_id, order_id: o.order_id, amount: o.amount, currency: o.currency,
-      name: EV.name, description: `${t.name} · ${state.id}`, image: new URL('img/tfm-logo.png', location.href).href,
-      prefill: o.prefill, notes: { registration_id: state.id }, theme: { color: '#93032e' },
-      modal: { confirm_close: true, ondismiss: () => { if (!settled) { lock(false); say('Payment not completed. Your details are saved, so you can pay whenever you’re ready.'); } } },
-      handler: async (resp) => {
-        settled = true; say('Confirming your payment…');
-        try {
-          const r = await send('conclave-verify', { id: state.id, ...resp });
-          if (!r.ok) throw new Error(r.error);
-          issue(r.pass);
-        } catch { lock(false, 'Check payment again'); say(`We couldn’t confirm the payment yet. If money was deducted, your pass is emailed within 10 minutes. Registration ID: ${state.id}`, true); }
-      },
-    });
-    rzp.on('payment.failed', (r) => say(r?.error?.description ? `Payment failed: ${r.error.description}` : 'The payment didn’t go through. Try again or use another method.', true));
-    say('Finish the payment in the Razorpay window.');
-    rzp.open();
+    say('Preparing your payment QR…');
+    const q = await send('conclave-qr', me());
+    if (q.paid) { issue(q.pass); return; }
+    lock(false);
+    if (q.ok) { say(''); payPanel(q); return; }
+    if (!q.noqr) throw new Error(q.error || 'We couldn’t start the payment. Please try again.');
+    lock(true, 'One moment…');
+    await openCheckout(say, lock);
   } catch (e) { lock(false); say(e.message, !/open shortly/.test(e.message)); }
+}
+
+// Speeches: sent to the team, no payment yet
+function received(id) {
+  const yes = state.v.willing === 'Yes', { email } = state.v;
+  state.type = null; state.id = null;
+  show(`<div class="head"><p class="valid">${tick}Sent for review</p><h1><i>We’ve got</i> your talk.</h1>
+    <p>${yes ? `The team will check it. If it’s approved, a payment link comes to ${esc(email)}, and your speaker pass follows the payment.` : `The team will check it and write to ${esc(email)}. You told us you’d rather not pay to speak, and we’ve noted that. Your slot isn’t confirmed yet.`}</p>
+    <div class="facts"><span>Registration ID: ${esc(id)}</span></div></div><a class="btn" href="#">Back to all passes</a>`, 'Sent for review');
+}
+
+const me = () => ({ id: state.id, key: state.key });
+
+/* the Razorpay QR, on the page. It is for one payment of the exact amount, and we ask the server until it is paid. */
+let waiting = null;
+function stopWaiting() { if (waiting) { clearTimeout(waiting.timer); clearInterval(waiting.clock); document.removeEventListener('visibilitychange', waiting.wake); waiting = null; } }
+
+function qrSvg(data) {
+  const q = qrcode(0, 'M'); q.addData(data); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="Payment QR code" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 8}v${n + 8}H0z"/><path d="${d}"/></svg>`;
+}
+
+function payPanel(q) {
+  stopWaiting();
+  const t = TYPES[state.type], box = $('.paper');
+  const pic = q.upi ? qrSvg(q.upi) : `<img src="${esc(q.image)}" alt="Payment QR code">`;
+  box.innerHTML = `<ol class="steps"><li class="is-done">You</li><li class="is-done">${esc(t.more.title)}</li><li class="is-now" aria-current="step">Pay</li></ol>
+    <div class="payqr${q.upi ? '' : ' is-image'}">
+      <div class="payqr-pic">${pic}</div>
+      <div class="payqr-copy">
+        <h2 tabindex="-1">${isPhone && q.upi ? 'Pay to get your pass' : 'Scan to pay'}</h2>
+        <p class="payqr-sum">${inr(t.price)}</p>
+        <p>${isPhone ? (q.upi ? 'Open your UPI app below, or scan this QR from another phone.' : 'Scan this QR from another phone, or use the button below.') : 'Open any UPI app on your phone and scan this QR. The amount is already filled in.'}</p>
+        <p class="payqr-wait" role="status"><i aria-hidden="true"></i><span>${PREVIEW ? 'Preview: this QR is a sample' : 'Waiting for your payment'}</span></p>
+        <div class="acts">${isPhone && q.upi ? `<a class="btn" href="${esc(q.upi)}">Open UPI app</a>` : ''}${PREVIEW ? '<button class="btn" type="button" data-fake>See the pass after payment</button>' : `<button class="btn${isPhone && !q.upi ? '' : ' is-line'}" type="button" data-other>${isPhone ? 'Other ways to pay' : 'Pay by card or netbanking'}</button>`}</div>
+      </div>
+    </div>
+    <p class="status" role="status"></p>
+    <p class="fine">Payment through Razorpay. This QR works once and is valid for <b data-left></b>. Keep this page open; your pass appears here.${state.id ? ` Registration ID: ${esc(state.id)}` : ''}</p>`;
+  $('h2', box).focus({ preventScroll: true });
+  const y = box.getBoundingClientRect().top + scrollY - 16; if (scrollY > y) scrollTo(0, y);
+  if (PREVIEW) { $('[data-left]', box).textContent = '20:00'; $('[data-fake]', box).onclick = () => issue({ ...cardData(), id: 'C-SAMPLE-0000', sample: true }); return; }
+
+  const end = Date.now() + q.seconds * 1000, started = Date.now(), mine = {};
+  waiting = mine;
+  const left = () => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); const el = $('[data-left]', box); if (el) el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  left(); mine.clock = setInterval(left, 1000);
+  const again = (msg) => {
+    stopWaiting(); step();
+    const s = $('.status'); s.textContent = msg;
+  };
+  const ask = async () => {
+    clearTimeout(mine.timer);
+    if (mine.asking || waiting !== mine) return;
+    mine.asking = true;
+    try { const r = await send('conclave-status', me()); if (waiting !== mine) return; if (r.paid) { stopWaiting(); issue(r.pass); return; } } catch { /* a dropped request: the next one tries again */ }
+    mine.asking = false;
+    if (waiting !== mine) return;
+    if (Date.now() > end + 20000) { again('That QR has expired. Continue to payment for a new one.'); return; }
+    mine.timer = setTimeout(ask, Date.now() - started < 180000 ? 4000 : 8000);
+  };
+  mine.wake = () => { if (!document.hidden) ask(); };
+  document.addEventListener('visibilitychange', mine.wake); // back from the UPI app: ask straight away
+  mine.timer = setTimeout(ask, 5000);
+
+  $('[data-other]', box).onclick = async (e) => {
+    const b = e.currentTarget, out = $('.status', box), label = b.textContent;
+    const say = (m, bad) => { if (out.isConnected) { out.textContent = m; out.classList.toggle('is-bad', !!bad); } };
+    stopWaiting(); b.disabled = true; b.textContent = 'One moment…';
+    $('.payqr', box).classList.add('is-off');
+    const lock = (on) => { state.busy = on; if (!on && box.contains(b)) again(''); };
+    try { await openCheckout(say, lock); } catch (err) { state.busy = false; b.disabled = false; b.textContent = label; step(); const s = $('.status'); s.textContent = err.message; s.classList.add('is-bad'); }
+  };
+}
+
+/* Razorpay's own window: card, netbanking, and UPI when the page QR isn't available */
+async function openCheckout(say, lock) {
+  const t = TYPES[state.type];
+  say('Opening secure payment…');
+  const [o] = await Promise.all([send('conclave-order', me()), checkout()]);
+  if (o.paid) { issue(o.pass); return; }
+  if (!o.ok) throw new Error(o.error || 'We couldn’t start the payment. Please try again.');
+  let settled = false;
+  const confirm = async (resp) => {
+    settled = true; say('Confirming your payment…');
+    for (let i = 0; i < 4; i++) {
+      try { const r = await send('conclave-verify', { id: state.id, ...resp }); if (r.ok) { issue(r.pass); return; } } catch { /* try again */ }
+      await new Promise((r) => setTimeout(r, 2500));
+    }
+    state.busy = false;
+    say(`We couldn’t confirm the payment yet. If money was deducted, your pass is emailed within 10 minutes. Registration ID: ${state.id}`, true);
+  };
+  const rzp = new window.Razorpay({
+    key: o.key_id, order_id: o.order_id, amount: o.amount, currency: o.currency,
+    name: EV.name, description: `${t.name} · ${state.id}`, image: new URL('img/tfm-logo.png', location.href).href,
+    prefill: o.prefill, notes: { registration_id: state.id }, theme: { color: '#93032e' },
+    // on a computer the UPI QR comes first; every other method stays available below it
+    ...(isPhone ? {} : { config: { display: { blocks: { qr: { name: 'Scan and pay with any UPI app', instruments: [{ method: 'upi', flows: ['qr'] }] } }, sequence: ['block.qr'], preferences: { show_default_blocks: true } } } }),
+    modal: { confirm_close: true, ondismiss: () => { if (!settled) { lock(false); const s = $('.status'); if (s) { s.classList.remove('is-bad'); s.textContent = 'Payment not completed. Your details are saved, so you can pay whenever you’re ready.'; } } } },
+    handler: confirm,
+  });
+  rzp.on('payment.failed', (r) => say(r?.error?.description ? `Payment failed: ${r.error.description}` : 'The payment didn’t go through. Try again or use another method.', true));
+  say('Finish the payment in the Razorpay window.');
+  rzp.open();
 }
 
 const passUrl = (p) => `${SITE}#pass=${p.id}.${p.sig}`;
 let issued = null;
 function issue(p) {
+  stopWaiting();
   state.busy = false; issued = p; state.type = null;
-  if (!p.sample) store.set('tfm-conclave-pass', p);
+  if (!p.sample) { store.set('tfm-conclave-pass', p); store.set('tfm-conclave-open', null); }
   const h = p.sample ? '#pass=sample' : `#pass=${p.id}.${p.sig}`;
   location.hash = h;
 }
@@ -418,7 +524,7 @@ function renderPass(p, fresh) {
         <div class="head">
           <p class="valid">${tick}${p.sample ? 'Sample pass' : fresh ? 'Payment confirmed' : 'Valid pass'}</p>
           <h1>${fresh ? `<i>See you there,</i> ${esc((p.name || '').trim().split(/\s+/)[0])}.` : `<i>${esc(t.name)}</i><br>${esc(p.name)}`}</h1>
-          <p>${fresh ? 'Save this pass to your phone and show its QR code at the entrance. We’ve also emailed you a link to it.' : 'This registration is paid and confirmed.'}</p>
+          <p>${fresh ? `Save this pass to your phone and show its QR code at the entrance. We’ve also emailed you a link to it.${p.admits > 1 ? ` It lets in all ${p.admits} people working your stall.` : ''}` : 'This registration is paid and confirmed.'}</p>
           <div class="facts"><span>${esc(EV.name)}</span><span>${esc(EV.date)}, ${esc(EV.city)}</span><span>${EV.venue ? esc(EV.venue) : 'Venue to be announced'}</span></div>
         </div>
         <div class="acts"><button class="btn" type="button" data-save>Save pass as image</button><a class="btn is-line" href="#">Register someone else</a></div>
@@ -426,6 +532,23 @@ function renderPass(p, fresh) {
   const cv = $('.done canvas');
   drawCard(cv, { ...p, url: p.sample ? SITE : passUrl(p) });
   $('[data-save]').onclick = () => cv.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `TFM-Conclave-${p.id}.png`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
+}
+
+// The private link in the approval email: /conclave.html#pay=ID.key
+async function viewPay(token) {
+  show('<div class="head"><h1><i>Opening</i> your registration…</h1></div>', 'Payment');
+  const [id, key] = token.split('.');
+  const here = () => location.hash === `#pay=${token}`;
+  const stop = (h, p) => show(`<div class="head"><h1>${h}</h1><p>${p}</p></div><a class="btn" href="#">Go to registration</a>`, 'Payment');
+  try {
+    const r = await send('conclave-status', { id, key });
+    if (!here()) return;
+    if (!r.ok) { stop('<i>This link</i> doesn’t work.', 'Open the newest link from your email, or call us with your registration ID.'); return; }
+    if (r.paid) { state.id = id; issue(r.pass); return; }
+    if (!r.payable) { stop('<i>Not open</i> for payment yet.', 'The team is still checking this registration. We’ll email you when it’s approved.'); return; }
+    Object.assign(state, { type: r.guest.type, step: 2, v: { name: r.guest.name, org: r.guest.org, role: r.guest.role }, id, key, link: true, file: null });
+    layout(TYPES[r.guest.type]);
+  } catch (e) { if (here()) stop('<i>Couldn’t open</i> your registration.', esc(e.message)); }
 }
 
 async function viewPass(token) {
@@ -447,10 +570,12 @@ async function viewPass(token) {
 }
 
 function route(e) {
+  stopWaiting(); state.busy = false;
   const h = decodeURIComponent(location.hash.slice(1));
   if (h === 'app') return;
   const reg = h.match(/^register\/(\w+)$/);
   if (h.startsWith('pass=')) viewPass(h.slice(5));
+  else if (h.startsWith('pay=')) viewPay(h.slice(4));
   else if (reg && Object.hasOwn(TYPES, reg[1])) viewForm(reg[1]);
   else if (Object.hasOwn(GATES, h)) viewCats(h);
   else viewGates();
@@ -458,3 +583,10 @@ function route(e) {
 }
 addEventListener('hashchange', route);
 route();
+
+// Paid in another app and the browser reloaded the page? Pick the registration back up and show the pass.
+(async () => {
+  const open = store.get('tfm-conclave-open');
+  if (!open || PREVIEW || /^#(pass|pay)=/.test(location.hash) || Date.now() - open.at > 864e5) return;
+  try { const r = await send('conclave-status', { id: open.id, key: open.key }); if (r.paid && !state.busy && !/^#(pass|pay)=/.test(location.hash)) { state.id = open.id; issue(r.pass); } } catch { /* nothing to pick up */ }
+})();

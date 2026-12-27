@@ -52,6 +52,11 @@ function doPost(e) {
     if (route === 'conclave-order') return json(conclaveOrder(data));
     if (route === 'conclave-verify') return json(conclaveVerify(data));
     if (route === 'conclave-pass') return json(conclavePass(data));
+    if (route === 'conclave-qr') return json(conclaveQr(data));
+    if (route === 'conclave-status') return json(conclaveStatus(data));
+    if (route === 'gate-login') return json(gateLogin(data));
+    if (route === 'gate-scan') return json(gateScan(data));
+    if (route === 'gate-undo') return json(gateUndo(data));
     if (route === '') return json(saveForm(data));
     return json({ ok: false, error: 'Unknown endpoint.' });
   } catch (err) {
@@ -348,6 +353,15 @@ function safeEqual(a, b) {
  *   { action: 'conclave-order', id }                           create a Razorpay order at the server's price
  *   { action: 'conclave-verify', id, razorpay_… }              verify, mark Paid, email the pass
  *   { action: 'conclave-pass', id, sig }                       is this pass real and paid? (the QR on the pass)
+ *   { action: 'conclave-qr', id, key }                         a one-time Razorpay UPI QR for this registration
+ *   { action: 'conclave-status', id, key }                     has it been paid yet? (the page asks while the QR is open)
+ *   { action: 'gate-login' | 'gate-scan' | 'gate-undo', code } the entry scanner at /gate
+ *
+ * Speeches are checked first: they arrive as "In review". Read the answers, then type Approved (or Declined) in the
+ * Status column. Within 10 minutes the speaker is emailed a private payment link, and their pass follows the payment.
+ *
+ * The QR on the page needs "QR Codes" switched on for your Razorpay account (ask Razorpay Support to enable
+ * UPI QR codes for the API). Until then the page opens Razorpay's own payment window, which works the same way.
  */
 
 // ₹ — keep in sync with content.js → conclave.prices. This list decides what is charged.
@@ -368,12 +382,13 @@ const CC = [
   ['lang', 'Talk language', 20], ['bio', 'Speaker intro', 500], ['past', 'Past talk', 200], ['link', 'Link', 200],
   ['invited', 'Invited by', 80], ['needs', 'Arrangements', 400], ['heard', 'Heard from', 40], ['file', 'One-pager'],
   ['orderId', 'Razorpay order ID'], ['paymentId', 'Razorpay payment ID'], ['paidAt', 'Paid at'], ['pass', 'Pass link'], ['emailed', 'Pass emailed'],
+  ['qrId', 'Razorpay QR ID'], ['admits', 'Admits'], ['entered', 'Entered'], ['firstIn', 'First entry'], ['lastIn', 'Last entry'], ['lastGate', 'Last gate'], ['willing', 'Willing to pay (speech)', 5], ['payMail', 'Payment link emailed'],
 ];
 const CI = {}; CC.forEach((c, i) => { CI[c[0]] = i + 1; });
 const CONCLAVE_REQUIRED = {
   attendee: ['who', 'goal'], vip: ['role', 'org', 'goal'], startup: ['org', 'role', 'oneline', 'stage', 'sector', 'show', 'people', 'power'],
   food: ['org', 'role', 'show', 'veg', 'fssai', 'people', 'power'], pitch: ['org', 'who', 'oneline', 'stage', 'sector', 'show', 'goal', 'people'],
-  speech: ['role', 'org', 'oneline', 'show', 'lang', 'link', 'bio'],
+  speech: ['role', 'org', 'oneline', 'show', 'lang', 'link', 'bio', 'willing'],
 };
 
 /** Run once from the editor, then deploy a new version. */
@@ -381,11 +396,14 @@ function setupConclave() {
   rzpKeys();
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('CONCLAVE_SECRET')) props.setProperty('CONCLAVE_SECRET', Utilities.getUuid() + Utilities.getUuid());
-  conclaveSheet();
+  if (!props.getProperty('GATE_CODE')) props.setProperty('GATE_CODE', Utilities.getUuid().replace(/-/g, '').slice(0, 8).toUpperCase());
+  conclaveSheet().getRange(1, 1, 1, CC.length).setValues([CC.map((c) => c[1])]).setFontWeight('bold');
+  gateLog();
   conclaveFolder();
   MailApp.getRemainingDailyQuota(); // asks for the email permission now, not on the first sale
   ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === 'reconcileConclave').forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('reconcileConclave').timeBased().everyMinutes(10).create();
+  console.log('GATE CODE for the entry scanner (thefoundermafia.com/gate): ' + props.getProperty('GATE_CODE'));
   console.log('Conclave ready. Now: Deploy → Manage deployments → Edit → New version.');
 }
 
@@ -433,13 +451,16 @@ function conclaveRegister(data) {
     link = conclaveFolder().createFile(blob).getUrl();
   } else if (type === 'pitch') return { ok: false, error: 'Attach your one-pager to continue.' };
 
-  Object.assign(row, { at: new Date(), id: id, category: CONCLAVE_NAMES[type], status: 'Pending', amount: CONCLAVE_PRICES[type], mobile: (/^\+(?!91)/.test(raw) ? "'+" : "'") + mobile, file: link });
+  Object.assign(row, { at: new Date(), id: id, category: CONCLAVE_NAMES[type], status: type === 'speech' ? 'In review' : 'Pending', amount: CONCLAVE_PRICES[type], admits: conclaveAdmits(type, row.people), entered: 0, mobile: (/^\+(?!91)/.test(raw) ? "'+" : "'") + mobile, file: link });
   if (row.fssai) row.fssai = "'" + row.fssai;
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try { conclaveSheet().appendRow(CC.map((c) => (row[c[0]] == null ? '' : row[c[0]]))); } finally { lock.releaseLock(); }
-  return { ok: true, id: id };
+  return { ok: true, id: id, key: conclaveKey(id), review: type === 'speech' };
 }
+
+// A stall pass lets in everyone working the stall; every other pass lets in one person.
+const conclaveAdmits = (type, people) => (type === 'startup' || type === 'food' ? Math.min(4, Math.max(1, parseInt(people, 10) || 1)) : 1);
 
 function conclaveFind(id) {
   if (!/^C-\d{6}-[A-F0-9]{6}$/.test(String(id || ''))) return null;
@@ -457,16 +478,25 @@ function conclaveRow(sheet, r, v) {
 }
 
 const conclaveSig = (id) => hmacHex('conclave|' + id, PropertiesService.getScriptProperties().getProperty('CONCLAVE_SECRET')).slice(0, 16);
-const conclavePassData = (row) => ({ id: row.id, sig: conclaveSig(row.id), type: row.type, name: String(row.name), org: String(row.org || ''), role: String(row.role || '') });
+// Only the browser that registered gets this key, so nobody can open someone else's payment or pass by guessing an ID.
+const conclaveKey = (id) => hmacHex('pay|' + id, PropertiesService.getScriptProperties().getProperty('CONCLAVE_SECRET')).slice(0, 24);
+const conclaveMine = (data) => { const row = conclaveFind(data.id); return row && safeEqual(conclaveKey(row.id), String(data.key || '')) ? row : null; };
+const conclavePayable = (row) => row.status === 'Pending' || row.status === 'Approved';
+const CONCLAVE_NOT_YET = { ok: false, error: 'This registration isn’t open for payment. We email a payment link once the team has approved it.' };
+const conclavePassData = (row) => ({ admits: Number(row.admits) || 1,  id: row.id, sig: conclaveSig(row.id), type: row.type, name: String(row.name), org: String(row.org || ''), role: String(row.role || '') });
 
 function conclaveOrder(data) {
   const keys = rzpKeys();
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const row = conclaveFind(data.id);
+    const row = conclaveMine(data);
     if (!row) return { ok: false, error: 'We couldn’t find this registration.' };
+    if (row.status !== 'Paid' && row.qrId) { // never leave two ways to pay open at once
+      if (!conclaveCheckQr(row, keys)) { rzp('post', '/payments/qr_codes/' + row.qrId + '/close', null, keys); if (!conclaveCheckQr(row, keys)) row.set('qrId', ''); }
+    }
     if (row.status === 'Paid') return { ok: false, paid: true, pass: conclavePassData(row) };
+    if (!conclavePayable(row)) return CONCLAVE_NOT_YET;
     const amount = Math.round(Number(row.amount) * 100); // the server's own price, in paise
     let order = null;
     if (row.orderId) {
@@ -498,15 +528,18 @@ function conclaveVerify(data) {
   } finally { lock.releaseLock(); }
 }
 
-/** Checks the payment with Razorpay (order, amount, currency), captures it if needed, marks the row Paid and emails the pass. */
+/** A payment made through Checkout: it must belong to this registration's order. */
 function conclaveSettle(paymentId, row, keys) {
   const got = rzp('get', '/payments/' + paymentId, null, keys);
-  if (!got.ok) return false;
-  let p = got.body;
+  return got.ok && got.body.order_id === row.orderId && conclaveAccept(got.body, row, keys);
+}
+
+/** Checks amount and currency, captures if needed, marks the row Paid and emails the pass. */
+function conclaveAccept(p, row, keys) {
   const amount = Math.round(Number(row.amount) * 100);
-  if (p.order_id !== row.orderId || p.amount !== amount || p.currency !== CURRENCY) return false;
+  if (p.amount !== amount || p.currency !== CURRENCY) return false;
   if (p.status === 'authorized') {
-    const cap = rzp('post', '/payments/' + paymentId + '/capture', { amount: amount, currency: CURRENCY }, keys);
+    const cap = rzp('post', '/payments/' + p.id + '/capture', { amount: amount, currency: CURRENCY }, keys);
     if (!cap.ok) return false;
     p = cap.body;
   }
@@ -517,6 +550,60 @@ function conclaveSettle(paymentId, row, keys) {
   row.set('pass', CONCLAVE_URL + '#pass=' + row.id + '.' + conclaveSig(row.id));
   conclaveEmail(row);
   return true;
+}
+
+/* ── the QR on the page: one QR per registration, fixed amount, closes after one payment ── */
+
+function conclaveCheckQr(row, keys) {
+  if (!row.qrId) return false;
+  const got = rzp('get', '/payments/qr_codes/' + row.qrId + '/payments', null, keys);
+  if (!got.ok) return false;
+  return (got.body.items || []).some((p) => conclaveAccept(p, row, keys));
+}
+
+function conclaveQr(data) {
+  const keys = rzpKeys();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const row = conclaveMine(data);
+    if (!row) return { ok: false, error: 'We couldn’t find this registration.' };
+    if (row.status !== 'Paid') { conclaveCheckQr(row, keys); if (row.status !== 'Paid' && row.orderId) conclaveReconcileOrder(row, keys); }
+    if (row.status === 'Paid') return { ok: false, paid: true, pass: conclavePassData(row) };
+    if (!conclavePayable(row)) return CONCLAVE_NOT_YET;
+    const now = Math.floor(Date.now() / 1000);
+    let qr = null;
+    if (row.qrId) { const old = rzp('get', '/payments/qr_codes/' + row.qrId, null, keys); if (old.ok && old.body.status === 'active' && old.body.close_by - now > 240) qr = old.body; }
+    if (!qr) {
+      const cache = CacheService.getScriptCache();
+      if (cache.get('no-qr')) return { ok: false, noqr: true };
+      const made = rzp('post', '/payments/qr_codes', {
+        type: 'upi_qr', name: CONCLAVE_EVENT, usage: 'single_use', fixed_amount: true, payment_amount: Math.round(Number(row.amount) * 100),
+        description: row.category + ' ' + row.id, close_by: now + 20 * 60, notes: { registration_id: row.id, category: row.category },
+      }, keys);
+      if (!made.ok || !(made.body.image_content || made.body.image_url)) { console.error('Razorpay QR not available', made.code, made.text); cache.put('no-qr', '1', 600); return { ok: false, noqr: true }; }
+      qr = made.body;
+      row.set('qrId', qr.id);
+    }
+    return { ok: true, upi: /^upi:/.test(qr.image_content || '') ? qr.image_content : '', image: qr.image_url || '', seconds: qr.close_by - now, amount: qr.payment_amount };
+  } finally { lock.releaseLock(); }
+}
+
+function conclaveStatus(data) {
+  let row = conclaveMine(data);
+  if (!row) return { ok: false, error: 'We couldn’t find this registration.' };
+  if (row.status !== 'Paid' && (row.qrId || row.orderId)) {
+    const keys = rzpKeys();
+    // look first without the lock; only take it when there is something to record
+    const path = row.qrId ? '/payments/qr_codes/' + row.qrId + '/payments' : '/orders/' + row.orderId + '/payments';
+    const got = rzp('get', path, null, keys);
+    if (got.ok && (got.body.items || []).some((p) => p.status === 'captured' || p.status === 'authorized')) {
+      const lock = LockService.getScriptLock();
+      lock.waitLock(10000);
+      try { row = conclaveMine(data); if (row.status !== 'Paid') conclaveReconcileRow(row, keys); } finally { lock.releaseLock(); }
+    }
+  }
+  return row.status === 'Paid' ? { ok: true, paid: true, pass: conclavePassData(row) } : { ok: true, paid: false, payable: conclavePayable(row), status: row.status, guest: { type: row.type, name: String(row.name), org: String(row.org || ''), role: String(row.role || '') } };
 }
 
 function conclaveEmail(row) {
@@ -531,6 +618,19 @@ function conclaveEmail(row) {
   } catch (err) { console.error('pass email', row.id, err); row.set('emailed', 'Retry'); } // reconcileConclave tries again
 }
 
+function conclavePayMail(row) {
+  try {
+    const link = CONCLAVE_URL + '#pay=' + row.id + '.' + conclaveKey(row.id);
+    const h = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    MailApp.sendEmail({
+      to: String(row.email), name: 'The Founder Mafia', subject: 'Your talk is approved: ' + CONCLAVE_EVENT,
+      body: 'Hi ' + row.name + ',\n\nThe team has approved your talk, "' + row.oneline + '", for the ' + CONCLAVE_EVENT + '. Your slot is confirmed once the registration amount of ₹' + row.amount + ' is paid, and your speaker pass follows straight away.\n\nPay and get your pass: ' + link + '\n\nThis link is only for you. Registration ID: ' + row.id + '\n\nThe Founder Mafia',
+      htmlBody: '<div style="max-width:520px;margin:0 auto;padding:32px;border-radius:20px;background:#f5ebd0;color:#151515;font:16px/1.55 Arial,sans-serif"><p>Hi ' + h(row.name) + ',</p><p>The team has approved your talk, <b>' + h(row.oneline) + '</b>, for the ' + CONCLAVE_EVENT + '. Your slot is confirmed once the registration amount of <b>₹' + h(row.amount) + '</b> is paid, and your speaker pass follows straight away.</p><p style="margin:26px 0"><a href="' + h(link) + '" style="display:inline-block;padding:15px 28px;border-radius:99px;background:#93032e;color:#f5ebd0;font-weight:bold;text-decoration:none">Pay and get your pass</a></p><p>This link is only for you.<br>Registration ID: ' + h(row.id) + '</p><p>The Founder Mafia</p></div>',
+    });
+    row.set('payMail', 'Yes');
+  } catch (err) { console.error('payment link email', row.id, err); } // tried again on the next run
+}
+
 /** Opened by scanning the QR on a pass. Says whether it is real and paid; no contact details are returned. */
 function conclavePass(data) {
   const row = conclaveFind(data.id);
@@ -540,6 +640,10 @@ function conclavePass(data) {
 }
 
 function conclaveReconcileRow(row, keys) {
+  return conclaveCheckQr(row, keys) || (row.orderId ? conclaveReconcileOrder(row, keys) : false);
+}
+
+function conclaveReconcileOrder(row, keys) {
   const got = rzp('get', '/orders/' + row.orderId + '/payments', null, keys);
   if (!got.ok) return false;
   return (got.body.items || []).filter((p) => p.status === 'captured' || p.status === 'authorized').some((p) => conclaveSettle(p.id, row, keys));
@@ -555,8 +659,103 @@ function reconcileConclave() {
   try {
     sheet.getRange(2, 1, sheet.getLastRow() - 1, CC.length).getValues().forEach((v, i) => {
       const row = conclaveRow(sheet, i + 2, v);
-      if (row.status === 'Pending' && row.orderId) conclaveReconcileRow(row, keys);
+      const recent = Date.now() - new Date(row.at).getTime() < 48 * 3600 * 1000; // older unpaid ones can't be paid any more
+      if (row.status === 'Approved' && !row.payMail) conclavePayMail(row);
+      if (((row.status === 'Pending' && recent) || row.status === 'Approved') && (row.orderId || row.qrId)) conclaveReconcileRow(row, keys);
       else if (row.status === 'Paid' && row.emailed === 'Retry') conclaveEmail(row);
     });
+  } finally { lock.releaseLock(); }
+}
+
+/* ───────────────────────── Entry scanner (/gate) ─────────────────────────
+ * Staff sign in with GATE_CODE (Script Properties; printed when you run setupConclave). Change it there at any time.
+ * Every scan is written to "Conclave entry log"; the counts live in "Conclave registrations".
+ */
+
+const GATE_TAB = 'Conclave entry log';
+
+function gateLog() {
+  const book = SpreadsheetApp.getActive();
+  let sheet = book.getSheetByName(GATE_TAB);
+  if (!sheet) {
+    sheet = book.insertSheet(GATE_TAB);
+    sheet.getRange(1, 1, 1, 8).setValues([['Time', 'Gate', 'Registration ID', 'Name', 'Category', 'Result', 'Entry', 'Note']]).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function gateDenied(data) {
+  const cache = CacheService.getScriptCache();
+  const wrong = Number(cache.get('gate-wrong') || 0);
+  if (wrong >= 40) return { ok: false, denied: true, error: 'Too many wrong codes. Wait 10 minutes and try again.' };
+  const code = PropertiesService.getScriptProperties().getProperty('GATE_CODE');
+  if (code && safeEqual(code, String(data.code || '').trim().toUpperCase())) return null;
+  cache.put('gate-wrong', String(wrong + 1), 600);
+  return { ok: false, denied: true, error: 'That gate code is not right.' };
+}
+
+const sha = (t) => Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t).map((b) => ('0' + (b & 0xff).toString(16)).slice(-2)).join('');
+const gateTime = (d) => (d ? new Date(d).getTime() : 0);
+
+/** The guest list, so the scanner can search by name and keep working if the network drops. */
+function gateLogin(data) {
+  const no = gateDenied(data);
+  if (no) return no;
+  const sheet = conclaveSheet();
+  const rows = sheet.getLastRow() < 2 ? [] : sheet.getRange(2, 1, sheet.getLastRow() - 1, CC.length).getValues();
+  return { ok: true, event: CONCLAVE_EVENT, guests: rows.map((v, i) => conclaveRow(sheet, i + 2, v)).filter((r) => r.status === 'Paid').map((r) => ({
+    id: r.id, h: sha(conclaveSig(r.id)), t: r.type, n: String(r.name), o: String(r.org || ''), m: String(r.mobile).slice(-4), a: Number(r.admits) || 1, e: Number(r.entered) || 0, l: gateTime(r.lastIn), g: String(r.lastGate || ''),
+  })) };
+}
+
+/** One scan. `offline` means the scanner already let the person in without a network and is reporting it now. */
+function gateScan(data) {
+  const no = gateDenied(data);
+  if (no) return no;
+  const cache = CacheService.getScriptCache();
+  const seenKey = 'scan-' + String(data.scan || '').slice(0, 60);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const seen = data.scan && cache.get(seenKey);
+    if (seen) return JSON.parse(seen); // the same scan sent twice on a weak network counts once
+    const gate = clean(data.gate, 40) || 'Gate', when = data.offline && data.at ? new Date(Number(data.at)) : new Date();
+    const row = conclaveFind(data.id);
+    const real = row && (data.manual || safeEqual(conclaveSig(row.id), String(data.sig || '')));
+    let out;
+    if (!real) out = { ok: true, result: 'invalid' };
+    else {
+      const guest = { id: row.id, t: row.type, n: String(row.name), o: String(row.org || ''), a: Number(row.admits) || 1, e: Number(row.entered) || 0, l: gateTime(row.lastIn), g: String(row.lastGate || '') };
+      if (row.status !== 'Paid') out = { ok: true, result: 'unpaid', guest: guest };
+      else if (guest.e >= guest.a) out = { ok: true, result: 'used', guest: guest };
+      else {
+        row.set('entered', guest.e + 1);
+        if (!row.firstIn) row.set('firstIn', when);
+        row.set('lastIn', when);
+        row.set('lastGate', gate);
+        guest.e += 1; guest.l = when.getTime(); guest.g = gate;
+        out = { ok: true, result: 'in', guest: guest };
+      }
+    }
+    gateLog().appendRow([when, gate, clean(data.id, 30), row ? row.name : '', row ? row.category : '',
+      { in: 'Let in', used: 'Already entered', unpaid: 'Not paid', invalid: 'Not a valid pass' }[out.result],
+      out.result === 'in' ? out.guest.e + ' of ' + out.guest.a : '', [data.manual ? 'Found by name' : '', data.offline ? 'Scanned offline' : ''].filter(String).join(', ')]);
+    if (data.scan) cache.put(seenKey, JSON.stringify(out), 21600);
+    return out;
+  } finally { lock.releaseLock(); }
+}
+
+function gateUndo(data) {
+  const no = gateDenied(data);
+  if (no) return no;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const row = conclaveFind(data.id);
+    if (!row || !(Number(row.entered) > 0)) return { ok: false, error: 'There is no entry to undo.' };
+    row.set('entered', Number(row.entered) - 1);
+    gateLog().appendRow([new Date(), clean(data.gate, 40), row.id, row.name, row.category, 'Entry undone', row.entered + ' of ' + (Number(row.admits) || 1), '']);
+    return { ok: true, id: row.id, e: row.entered };
   } finally { lock.releaseLock(); }
 }
