@@ -1,6 +1,6 @@
-import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261216a';
-import * as S from './stickers.js?v=20261216a';
-import { mountSky, doodle } from './doodles.js?v=20261216a';
+import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261228a';
+import * as S from './stickers.js?v=20261228a';
+import { mountSky, doodle } from './doodles.js?v=20261228a';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -39,7 +39,7 @@ const goTo = (y) => (lenis ? lenis.scrollTo(y, { duration: 1.2 }) : scrollTo({ t
 function reveals() {
   const groups = [
     '.block-head', '.intro > *', '.road > li', '.lineup > figure', '.trailer > *', '.pillars > li', '.tracks > .track',
-    '.index', '.glimpse > figure', '.keywords > li', '.info-grid > *', '.steps > li', '.rules > li', '.team > li',
+    '.index', '.keywords > li', '.info-grid > *', '.steps > li', '.rules > li', '.team > li',
     '.channels > li', '.meetups > li', '.faq > details', '.look-for > li', '.split > *', '.join .wordmark-pill',
     '.foot-cta > *', '.foot-grid > *', '.pf-cta > *', '.pf-grid > *', '.foot-end', '.book-grid > *', '.av-card > *', '.av-points > li', '.ticket-card > div',
     '.about-grid > *', '.booth-copy > *', '.booth-form',
@@ -362,14 +362,13 @@ function mountHome() {
   // episodes as a calm grid of 16:9 cards, newest first
   const eg = $('#episodeGrid');
   if (eg) {
-    const thumbs = ['media/glimpse-mics.jpg', 'media/glimpse-empty-chair.jpg', 'media/glimpse-door.jpg', 'media/glimpse-funds.jpg'];
-    eg.innerHTML = episodes.map((ep, i) => {
+    eg.innerHTML = episodes.map((ep) => {
       const t = tracks[ep.track] || { suit: '', name: '' };
       const url = safeUrl(ep.url);
       const no = String(ep.number).padStart(2, '0');
       const tag = url ? 'a' : 'div';
       return `<${tag} class="ep-card${url ? '' : ' is-soon'}"${url ? ` href="${url}" target="_blank" rel="noopener"` : ''}>
-        <div class="ep-thumb"><img src="${thumbs[i % thumbs.length]}" alt="" width="600" height="510" loading="lazy" decoding="async"><span class="ep-no">TFM ${no}</span><span class="ep-play" aria-hidden="true"></span></div>
+        <div class="ep-thumb is-type" data-track="${esc(ep.track)}"><span class="ep-suit" aria-hidden="true">${t.suit}</span><span class="ep-no">TFM ${no}</span>${url ? '<span class="ep-play" aria-hidden="true"></span>' : ''}</div>
         <p class="ep-meta"><span class="ep-track">${t.suit} ${esc(t.name)}</span><span>EP ${no}</span><span>${url ? 'Watch now' : 'Coming soon'}</span></p>
         <h3 class="ep-title">${esc(ep.title)}</h3>
         <p class="ep-guest">${esc(ep.guest)}${ep.company && ep.company !== '—' ? ` · ${esc(ep.company)}` : ''}</p>
@@ -396,16 +395,6 @@ function mountHome() {
       <td>${url ? `<a class="pill" href="${url}" target="_blank" rel="noopener">Watch</a>` : '<span class="soon">Coming soon</span>'}</td>
     </tr>`;
   }).join('');
-
-  const g = $('#glimpse');
-  if (g) g.innerHTML = [
-    ['media/glimpse-door.jpg', 'the door is open', 'A door left half open, warm light spilling across the floor'],
-    ['media/glimpse-mics.jpg', 'two mics, ready', 'Two leather chairs and a table of studio microphones'],
-    ['media/glimpse-empty-chair.jpg', 'one chair is empty', 'A circle of dark chairs with a single empty chair in the spotlight'],
-    ['media/glimpse-funds.jpg', 'funds on table', 'Bundles of cash and briefcases on a wooden table'],
-  ].map(([src, cap, alt]) => `<figure class="polaroid"><div class="polaroid-frame">
-      <img src="${src}" alt="${alt}" width="600" height="510" loading="lazy" decoding="async">
-      <figcaption>${cap}</figcaption></div></figure>`).join('');
 }
 
 /* ── About: the team ──────────────────────────────────── */

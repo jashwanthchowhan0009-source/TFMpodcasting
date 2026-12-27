@@ -38,6 +38,16 @@ export const booking = {
   capacity: 0,             // total seats; 0 hides the "seats left" counter
 };
 
+// TFM Startup Conclave: the registration portal at /conclave (the page the QR code opens).
+// If you change a price, change it in backend/apps-script.gs → CONCLAVE_PRICES too: the server decides what is charged.
+export const conclave = {
+  name: 'TFM Startup Conclave 2027',
+  date: '30 January 2027',
+  city: 'Hyderabad',
+  venue: '',               // fill in when confirmed; it then appears on every pass
+  prices: { attendee: 599, vip: 2999, startup: 10000, food: 10000, pitch: 8000, speech: 7500 },
+};
+
 // Is the guest pitch form open? Set to false to show "Applications closed".
 export const applicationsOpen = true;
 
@@ -95,7 +105,7 @@ export const faqs = [
 ]
 
 // Shown in the footer as "Last update".
-export const lastUpdate = '4 Dec 2026';
+export const lastUpdate = '28 Dec 2026';
 
 // About Us page: the team. Add one entry per person.
 // `photo` is optional, e.g. 'media/team-ravi.jpg'. Without one, the card shows their initials.

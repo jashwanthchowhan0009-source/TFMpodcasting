@@ -23,6 +23,8 @@
  *      which records any payment that was captured even if the buyer closed the browser before it finished.
  *   4. Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone. Copy the Web app URL
  *      into content.js → booking.endpoint.
+ *   5. For the TFM Startup Conclave portal (/conclave): run setupConclave() once and allow access. It creates the
+ *      "Conclave registrations" tab, the private Drive folder for one-pagers, and the 10-minute payment check.
  *   After any change to this file: Deploy → Manage deployments → Edit → Version: New version (keeps the same URL).
  */
 
@@ -46,6 +48,10 @@ function doPost(e) {
   try {
     if (route === 'create-order') return json(createOrder(data));
     if (route === 'verify-payment') return json(verifyPayment(data));
+    if (route === 'conclave-register') return json(conclaveRegister(data));
+    if (route === 'conclave-order') return json(conclaveOrder(data));
+    if (route === 'conclave-verify') return json(conclaveVerify(data));
+    if (route === 'conclave-pass') return json(conclavePass(data));
     if (route === '') return json(saveForm(data));
     return json({ ok: false, error: 'Unknown endpoint.' });
   } catch (err) {
@@ -334,4 +340,223 @@ function safeEqual(a, b) {
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
+}
+
+/* ───────────────────────── TFM Startup Conclave ─────────────────────────
+ * The portal at /conclave. One tab, "Conclave registrations", one row per person or stall.
+ *   { action: 'conclave-register', category, …fields, file }   save the details, status Pending
+ *   { action: 'conclave-order', id }                           create a Razorpay order at the server's price
+ *   { action: 'conclave-verify', id, razorpay_… }              verify, mark Paid, email the pass
+ *   { action: 'conclave-pass', id, sig }                       is this pass real and paid? (the QR on the pass)
+ */
+
+// ₹ — keep in sync with content.js → conclave.prices. This list decides what is charged.
+const CONCLAVE_PRICES = { attendee: 599, vip: 2999, startup: 10000, food: 10000, pitch: 8000, speech: 7500 };
+const CONCLAVE_NAMES = { attendee: 'Attendee Pass', vip: 'VIP Entry', startup: 'Startup Stall', food: 'Food Stall', pitch: 'Startup Pitching', speech: 'Speeches' };
+const CONCLAVE_EVENT = 'TFM Startup Conclave 2027';
+const CONCLAVE_URL = 'https://thefoundermafia.com/conclave';
+const CONCLAVE_TAB = 'Conclave registrations';
+const CONCLAVE_FOLDER = 'TFM Conclave one-pagers';
+
+// [key, column heading, max length]. Add new columns at the end only.
+const CC = [
+  ['at', 'Registered at'], ['id', 'Registration ID'], ['category', 'Category'], ['status', 'Status'], ['amount', 'Amount (₹)'],
+  ['name', 'Name', 60], ['mobile', 'WhatsApp'], ['email', 'Email', 120], ['city', 'City', 60], ['who', 'They are a', 40],
+  ['role', 'Role / designation', 80], ['org', 'Startup / company / college', 100], ['oneline', 'One line / talk topic', 160],
+  ['stage', 'Stage', 40], ['sector', 'Sector', 60], ['show', 'Showing / serving / problem / takeaway', 600], ['goal', 'Looking for', 80],
+  ['people', 'People', 20], ['power', 'Power / cooking / slides', 20], ['veg', 'Menu type', 20], ['fssai', 'FSSAI number', 14],
+  ['lang', 'Talk language', 20], ['bio', 'Speaker intro', 500], ['past', 'Past talk', 200], ['link', 'Link', 200],
+  ['invited', 'Invited by', 80], ['needs', 'Arrangements', 400], ['heard', 'Heard from', 40], ['file', 'One-pager'],
+  ['orderId', 'Razorpay order ID'], ['paymentId', 'Razorpay payment ID'], ['paidAt', 'Paid at'], ['pass', 'Pass link'], ['emailed', 'Pass emailed'],
+];
+const CI = {}; CC.forEach((c, i) => { CI[c[0]] = i + 1; });
+const CONCLAVE_REQUIRED = {
+  attendee: ['who', 'goal'], vip: ['role', 'org', 'goal'], startup: ['org', 'role', 'oneline', 'stage', 'sector', 'show', 'people', 'power'],
+  food: ['org', 'role', 'show', 'veg', 'fssai', 'people', 'power'], pitch: ['org', 'who', 'oneline', 'stage', 'sector', 'show', 'goal', 'people'],
+  speech: ['role', 'org', 'oneline', 'show', 'lang', 'link', 'bio'],
+};
+
+/** Run once from the editor, then deploy a new version. */
+function setupConclave() {
+  rzpKeys();
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('CONCLAVE_SECRET')) props.setProperty('CONCLAVE_SECRET', Utilities.getUuid() + Utilities.getUuid());
+  conclaveSheet();
+  conclaveFolder();
+  MailApp.getRemainingDailyQuota(); // asks for the email permission now, not on the first sale
+  ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === 'reconcileConclave').forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('reconcileConclave').timeBased().everyMinutes(10).create();
+  console.log('Conclave ready. Now: Deploy → Manage deployments → Edit → New version.');
+}
+
+function conclaveSheet() {
+  const book = SpreadsheetApp.getActive();
+  let sheet = book.getSheetByName(CONCLAVE_TAB);
+  if (!sheet) {
+    sheet = book.insertSheet(CONCLAVE_TAB);
+    sheet.getRange(1, 1, 1, CC.length).setValues([CC.map((c) => c[1])]).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function conclaveFolder() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('CONCLAVE_FOLDER_ID');
+  if (id) return DriveApp.getFolderById(id);
+  const folder = DriveApp.createFolder(CONCLAVE_FOLDER); // private to you unless you share it
+  props.setProperty('CONCLAVE_FOLDER_ID', folder.getId());
+  return folder;
+}
+
+function conclaveRegister(data) {
+  if (data.website) return { ok: false, error: 'We couldn’t save your registration.' }; // spam trap
+  const type = String(data.category || '');
+  if (!Object.prototype.hasOwnProperty.call(CONCLAVE_PRICES, type)) return { ok: false, error: 'Choose a pass first.' };
+  const row = {};
+  CC.forEach((c) => { if (c[2]) row[c[0]] = clean(data[c[0]], c[2]); });
+  const raw = String(data.mobile || '').trim();
+  const digits = raw.replace(/\D/g, '');
+  const mobile = /^\+(?!91)/.test(raw) ? digits : digits.replace(/^91(\d{10})$/, '$1').replace(/^0(\d{10})$/, '$1');
+  if (!row.name || !row.city || !/^\S+@\S+\.\S{2,}$/.test(row.email) || mobile.length < 9 || mobile.length > 15) return { ok: false, error: 'Please check your name, city, email and WhatsApp number.' };
+  if (CONCLAVE_REQUIRED[type].some((k) => !row[k])) return { ok: false, error: 'Some answers are missing. Go back and fill in every required field.' };
+  if (type === 'food' && !/^\d{14}$/.test(row.fssai)) return { ok: false, error: 'The FSSAI number has 14 digits.' };
+
+  const id = 'C-' + Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyMMdd') + '-' + Utilities.getUuid().replace(/-/g, '').slice(0, 6).toUpperCase();
+  let link = '';
+  if (data.file && data.file.data) {
+    const ext = (String(data.file.name || '').match(/\.(pdf|png|jpe?g)$/i) || [])[1];
+    if (!ext) return { ok: false, error: 'Attach a PDF, PNG or JPG.' };
+    if (String(data.file.data).length > 5.7e6) return { ok: false, error: 'That file is over 4 MB. Attach a smaller one.' };
+    const mime = /pdf/i.test(ext) ? 'application/pdf' : /png/i.test(ext) ? 'image/png' : 'image/jpeg';
+    const blob = Utilities.newBlob(Utilities.base64Decode(data.file.data), mime, id + ' ' + row.org.replace(/[^\w .-]/g, '') + '.' + ext.toLowerCase());
+    link = conclaveFolder().createFile(blob).getUrl();
+  } else if (type === 'pitch') return { ok: false, error: 'Attach your one-pager to continue.' };
+
+  Object.assign(row, { at: new Date(), id: id, category: CONCLAVE_NAMES[type], status: 'Pending', amount: CONCLAVE_PRICES[type], mobile: (/^\+(?!91)/.test(raw) ? "'+" : "'") + mobile, file: link });
+  if (row.fssai) row.fssai = "'" + row.fssai;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try { conclaveSheet().appendRow(CC.map((c) => (row[c[0]] == null ? '' : row[c[0]]))); } finally { lock.releaseLock(); }
+  return { ok: true, id: id };
+}
+
+function conclaveFind(id) {
+  if (!/^C-\d{6}-[A-F0-9]{6}$/.test(String(id || ''))) return null;
+  const sheet = conclaveSheet();
+  if (sheet.getLastRow() < 2) return null;
+  const hit = sheet.getRange(2, CI.id, sheet.getLastRow() - 1, 1).createTextFinder(id).matchEntireCell(true).findNext();
+  return hit ? conclaveRow(sheet, hit.getRow(), sheet.getRange(hit.getRow(), 1, 1, CC.length).getValues()[0]) : null;
+}
+
+function conclaveRow(sheet, r, v) {
+  const o = { set: (k, val) => { sheet.getRange(r, CI[k]).setValue(val); o[k] = val; } };
+  CC.forEach((c, i) => { o[c[0]] = v[i]; });
+  o.type = Object.keys(CONCLAVE_NAMES).filter((k) => CONCLAVE_NAMES[k] === o.category)[0];
+  return o;
+}
+
+const conclaveSig = (id) => hmacHex('conclave|' + id, PropertiesService.getScriptProperties().getProperty('CONCLAVE_SECRET')).slice(0, 16);
+const conclavePassData = (row) => ({ id: row.id, sig: conclaveSig(row.id), type: row.type, name: String(row.name), org: String(row.org || ''), role: String(row.role || '') });
+
+function conclaveOrder(data) {
+  const keys = rzpKeys();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const row = conclaveFind(data.id);
+    if (!row) return { ok: false, error: 'We couldn’t find this registration.' };
+    if (row.status === 'Paid') return { ok: false, paid: true, pass: conclavePassData(row) };
+    const amount = Math.round(Number(row.amount) * 100); // the server's own price, in paise
+    let order = null;
+    if (row.orderId) {
+      const old = rzp('get', '/orders/' + row.orderId, null, keys);
+      if (old.ok && old.body.status === 'paid') { if (conclaveReconcileRow(row, keys)) return { ok: false, paid: true, pass: conclavePassData(row) }; }
+      else if (old.ok && old.body.amount === amount) order = old.body;
+    }
+    if (!order) {
+      const made = rzp('post', '/orders', { amount: amount, currency: CURRENCY, receipt: row.id, notes: { registration_id: row.id, category: row.category, name: String(row.name) } }, keys);
+      if (!made.ok) { console.error('conclave order failed', made.code, made.text); return { ok: false, error: 'We couldn’t start the payment. Please try again.' }; }
+      order = made.body;
+      row.set('orderId', order.id);
+    }
+    return { ok: true, key_id: keys.id, order_id: order.id, amount: order.amount, currency: order.currency, prefill: { name: String(row.name), email: String(row.email), contact: contactFor(row.mobile) } };
+  } finally { lock.releaseLock(); }
+}
+
+function conclaveVerify(data) {
+  const keys = rzpKeys();
+  const orderId = String(data.razorpay_order_id || ''), paymentId = String(data.razorpay_payment_id || ''), signature = String(data.razorpay_signature || '');
+  if (!orderId || !paymentId || !safeEqual(hmacHex(orderId + '|' + paymentId, keys.secret), signature)) return { ok: false, error: 'The payment could not be verified.' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const row = conclaveFind(data.id);
+    if (!row || row.orderId !== orderId) return { ok: false, error: 'The payment does not match this registration.' };
+    if (row.status !== 'Paid' && !conclaveSettle(paymentId, row, keys)) return { ok: false, error: 'The payment was not completed.' };
+    return { ok: true, pass: conclavePassData(row) };
+  } finally { lock.releaseLock(); }
+}
+
+/** Checks the payment with Razorpay (order, amount, currency), captures it if needed, marks the row Paid and emails the pass. */
+function conclaveSettle(paymentId, row, keys) {
+  const got = rzp('get', '/payments/' + paymentId, null, keys);
+  if (!got.ok) return false;
+  let p = got.body;
+  const amount = Math.round(Number(row.amount) * 100);
+  if (p.order_id !== row.orderId || p.amount !== amount || p.currency !== CURRENCY) return false;
+  if (p.status === 'authorized') {
+    const cap = rzp('post', '/payments/' + paymentId + '/capture', { amount: amount, currency: CURRENCY }, keys);
+    if (!cap.ok) return false;
+    p = cap.body;
+  }
+  if (p.status !== 'captured') return false;
+  row.set('status', 'Paid');
+  row.set('paymentId', p.id);
+  row.set('paidAt', new Date());
+  row.set('pass', CONCLAVE_URL + '#pass=' + row.id + '.' + conclaveSig(row.id));
+  conclaveEmail(row);
+  return true;
+}
+
+function conclaveEmail(row) {
+  try {
+    const h = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    MailApp.sendEmail({
+      to: String(row.email), name: 'The Founder Mafia', subject: 'Your ' + CONCLAVE_EVENT + ' pass: ' + row.category,
+      body: 'Hi ' + row.name + ',\n\nYour payment of ₹' + row.amount + ' is confirmed and your ' + row.category + ' is ready.\n\nOpen your pass: ' + row.pass + '\n\nSave it to your phone and show the QR code at the entrance.\n\nRegistration ID: ' + row.id + '\nPayment ID: ' + row.paymentId + '\n\nThe Founder Mafia',
+      htmlBody: '<div style="max-width:520px;margin:0 auto;padding:32px;border-radius:20px;background:#f5ebd0;color:#151515;font:16px/1.55 Arial,sans-serif"><p>Hi ' + h(row.name) + ',</p><p>Your payment of <b>₹' + h(row.amount) + '</b> is confirmed and your <b>' + h(row.category) + '</b> is ready.</p><p style="margin:26px 0"><a href="' + h(row.pass) + '" style="display:inline-block;padding:15px 28px;border-radius:99px;background:#93032e;color:#f5ebd0;font-weight:bold;text-decoration:none">Open your pass</a></p><p>Save it to your phone and show the QR code at the entrance.</p><p>Registration ID: ' + h(row.id) + '<br>Payment ID: ' + h(row.paymentId) + '</p><p>The Founder Mafia</p></div>',
+    });
+    row.set('emailed', 'Yes');
+  } catch (err) { console.error('pass email', row.id, err); row.set('emailed', 'Retry'); } // reconcileConclave tries again
+}
+
+/** Opened by scanning the QR on a pass. Says whether it is real and paid; no contact details are returned. */
+function conclavePass(data) {
+  const row = conclaveFind(data.id);
+  if (!row || !safeEqual(conclaveSig(row.id), String(data.sig || ''))) return { ok: false, error: 'This code does not match any registration.' };
+  if (row.status !== 'Paid') return { ok: false, error: 'This registration has not been paid.' };
+  return { ok: true, pass: conclavePassData(row) };
+}
+
+function conclaveReconcileRow(row, keys) {
+  const got = rzp('get', '/orders/' + row.orderId + '/payments', null, keys);
+  if (!got.ok) return false;
+  return (got.body.items || []).filter((p) => p.status === 'captured' || p.status === 'authorized').some((p) => conclaveSettle(p.id, row, keys));
+}
+
+/** Every 10 minutes: records payments whose browser closed early, and resends passes that failed to email. */
+function reconcileConclave() {
+  const keys = rzpKeys();
+  const sheet = conclaveSheet();
+  if (sheet.getLastRow() < 2) return;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return;
+  try {
+    sheet.getRange(2, 1, sheet.getLastRow() - 1, CC.length).getValues().forEach((v, i) => {
+      const row = conclaveRow(sheet, i + 2, v);
+      if (row.status === 'Pending' && row.orderId) conclaveReconcileRow(row, keys);
+      else if (row.status === 'Paid' && row.emailed === 'Retry') conclaveEmail(row);
+    });
+  } finally { lock.releaseLock(); }
 }
