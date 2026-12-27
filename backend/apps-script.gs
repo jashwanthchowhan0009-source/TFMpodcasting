@@ -367,7 +367,7 @@ function safeEqual(a, b) {
  */
 
 // ₹ — keep in sync with content.js → conclave.prices. This list decides what is charged.
-const CONCLAVE_PRICES = { attendee: 599, vip: 2999, startup: 10000, food: 10000, pitch: 8000, speech: 7500 };
+const CONCLAVE_PRICES = { attendee: 499, vip: 2999, startup: 10000, food: 10000, pitch: 8000, speech: 7500 };
 const CONCLAVE_NAMES = { attendee: 'Attendee Pass', vip: 'VIP Entry', startup: 'Startup Stall', food: 'Food Stall', pitch: 'Startup Pitching', speech: 'Speeches' };
 const CONCLAVE_EVENT = 'TFM Startup Conclave 2027';
 const CONCLAVE_URL = 'https://thefoundermafia.com/conclave.html';
