@@ -15,17 +15,13 @@
  *   RAZORPAY_KEY_ID       rzp_test_…  (rzp_live_… when you go live)
  *   RAZORPAY_KEY_SECRET   the secret shown once when you generated the key
  *
- * One-time setup:
- *   1. Open the Google Sheet → Extensions → Apps Script. Replace everything with this file. Save.
- *   2. Add the two Script Properties above.
- *   3. Run setupPayments() once from the editor (pick it in the function menu, click Run, allow access).
- *      It adds the payment columns to "Seat bookings" and turns on reconcilePayments() every 10 minutes,
- *      which records any payment that was captured even if the buyer closed the browser before it finished.
- *   4. Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone. Copy the Web app URL
- *      into content.js → booking.endpoint.
- *   5. For the TFM Startup Conclave portal (/conclave): run setupConclave() once and allow access. It creates the
- *      "Conclave registrations" tab, the private Drive folder for one-pagers, and the 10-minute payment check.
- *   After any change to this file: Deploy → Manage deployments → Edit → Version: New version (keeps the same URL).
+ * SETUP (about 5 minutes, one time). This one file runs every payment: TFM membership, the A&V pitch form,
+ * all six Conclave passes, the pass emails and the entry scanner.
+ *   1. Google Sheet → Extensions → Apps Script. Delete the old code, paste this whole file, Save.
+ *   2. Only if they are not there yet: Project Settings → Script Properties → add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.
+ *   3. Choose "setup" in the function menu → Run → allow access. The log shows your GATE CODE.
+ *   4. Deploy → Manage deployments → pencil → Version: New version → Deploy. (Same web address, nothing to change on the site.)
+ * To change a price: edit CONCLAVE_PRICES below and content.js → conclave.prices, then do step 4 again.
  */
 
 const SHEETS = { booking: 'Seat bookings', pitch: 'Guest pitches', join: 'Community members' };
@@ -36,6 +32,12 @@ const RZP = 'https://api.razorpay.com/v1';
 // "Seat bookings" columns (1-based)
 const COL = { at: 1, id: 2, name: 3, age: 4, email: 5, mobile: 6, startup: 7, seats: 8, amount: 9, status: 10, confirmed: 11, orderId: 12, paymentId: 13, paidAt: 14 };
 const PAY_HEADERS = ['Razorpay order ID', 'Razorpay payment ID', 'Paid at'];
+
+/** Run this once. It prepares everything; running it again is safe. */
+function setup() {
+  if (SpreadsheetApp.getActive().getSheetByName(SHEETS.booking)) setupPayments();
+  setupConclave();
+}
 
 /* ───────────────────────── routing ───────────────────────── */
 

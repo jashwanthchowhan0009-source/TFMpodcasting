@@ -209,3 +209,6 @@ main { flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: clamp(1
   .done .pass-copy { order: -1; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* the night logo sits on brand night */
+.bar { padding-block: max(8px, env(safe-area-inset-top)) 8px; background: #151515; }

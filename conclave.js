@@ -1,7 +1,7 @@
 // TFM Startup Conclave — registration portal.
 // Prices, date and venue live in content.js → conclave. The server keeps its own price list
 // (backend/apps-script.gs → CONCLAVE_PRICES), so change both together.
-import { booking, conclave as EV } from './content.js?v=20261228d';
+import { booking, conclave as EV } from './content.js?v=20261228e';
 import qrcode from './vendor/qrcode.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -131,7 +131,7 @@ const fontsReady = Promise.all(['800 40px Poppins', '700 40px Poppins', '600 40p
 async function drawCard(cv, d) {
   const t = TYPES[d.type];
   const turn = (cv._turn = (cv._turn || 0) + 1);
-  const [piece, logo] = await Promise.all([load(`media/conclave/${t.piece}.webp`), load('img/tfm-badge.png'), fontsReady]);
+  const [piece, logo] = await Promise.all([load(`media/conclave/${t.piece}.webp`), load('img/tfm-badge-red.png'), fontsReady]);
   if (turn !== cv._turn) return;
   const W = 1000, H = 1480;
   if (cv.width !== W) { cv.width = W; cv.height = H; }
@@ -491,7 +491,7 @@ async function openCheckout(say, lock) {
   };
   const rzp = new window.Razorpay({
     key: o.key_id, order_id: o.order_id, amount: o.amount, currency: o.currency,
-    name: EV.name, description: `${t.name} · ${state.id}`, image: new URL('img/tfm-badge.png', location.href).href,
+    name: EV.name, description: `${t.name} · ${state.id}`, image: new URL('img/tfm-badge-red.png', location.href).href,
     prefill: o.prefill, notes: { registration_id: state.id }, theme: { color: '#93032e' },
     // on a computer the UPI QR comes first; every other method stays available below it
     ...(isPhone ? {} : { config: { display: { blocks: { qr: { name: 'Scan and pay with any UPI app', instruments: [{ method: 'upi', flows: ['qr'] }] } }, sequence: ['block.qr'], preferences: { show_default_blocks: true } } } }),
