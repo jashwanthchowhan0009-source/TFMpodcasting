@@ -38,7 +38,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: max(14px, env(safe-area-inset-top)) var(--pad) 0; }
 .brand { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; text-decoration: none; font: 700 .95rem var(--display); }
-.brand img { width: 46px; height: auto; border-radius: 10px; }
+.brand img { width: 62px; height: auto; }
 .when { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; font: 600 .88rem/1.35 var(--display); text-align: right; }
 .when b { font-weight: 700; }
 .when span { color: var(--mute); }
@@ -170,7 +170,7 @@ main { flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: clamp(1
 
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; padding: 18px var(--pad) max(22px, env(safe-area-inset-bottom)); font-size: .92rem; color: var(--mute); }
 .foot > a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; color: #fdab47; font-weight: 600; }
-.foot img { width: 21px; height: auto; }
+.foot img { width: 78px; height: auto; }
 .foot p a { color: var(--sand); font-weight: 600; }
 
 @media (max-width: 960px) {

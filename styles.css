@@ -1952,7 +1952,7 @@ body .topbar .nav-pills .pill[aria-current="page"]:not(.nav-book):not(.x):not(.y
 body .topbar .progress-pill:not(.x):not(.y) { background: transparent !important; box-shadow: none !important; }
 .pf-line { text-transform: none !important; font-size: clamp(2.4rem, 5vw, 4.6rem) !important; letter-spacing: -0.03em !important; line-height: 1 !important; }
 body .topbar .pill.progress-pill:not(.x):not(.y):not(.z):not(.w) { background: transparent !important; box-shadow: none !important; flex: 0 1 auto; justify-content: flex-start; gap: 12px; padding-left: 0; }
-.topbar .progress-pill::before { content: ''; width: 34px; height: 34px; flex: none; background: url('img/tfm-logo.png') center / contain no-repeat; border-radius: 6px; }
+.topbar .progress-pill::before { content: ''; width: 34px; height: 34px; flex: none; background: url('img/tfm-mark.svg') center / contain no-repeat; border-radius: 6px; }
 .topbar .progress-pill .site { font-size: 0.82rem; letter-spacing: 0.06em; color: var(--sand); }
 .topbar .progress-pill .fill { position: fixed !important; left: 0; top: 0 !important; bottom: auto !important; height: 2px !important; width: calc(var(--prog, 0) * 100vw) !important; }
 .topbar .nav-pills { margin-left: auto; }
@@ -2039,3 +2039,45 @@ html.no-intro .loader { transition-duration: 0.6s; }
 .conclave-band > img { position: absolute; right: 2%; bottom: -18%; height: 118%; width: auto; max-width: none; }
 .conclave-band > img + img { right: calc(2% + clamp(90px, 13vw, 200px)); height: 104%; }
 @media (max-width: 720px) { .conclave-band { padding-right: 24px; padding-bottom: 250px; grid-template-columns: 1fr; } .conclave-band > img { height: 250px; bottom: -30px; right: 10px; } .conclave-band > img + img { height: 220px; right: 130px; } }
+
+/* ── TFM art, Dec 2026: gold horse, halftone record, swirl lines, new TFM and A&V marks ── */
+@font-face { font-family: 'Mr Dafoe'; font-weight: 400; font-display: swap; src: url(fonts/mr-dafoe-latin-400-normal.woff2) format('woff2'); }
+body .topbar .progress-pill::before { width: 54px !important; border-radius: 0 !important; background: url('img/tfm-mark.svg') center / contain no-repeat !important; box-shadow: none !important; }
+.loader-word img { height: 58px; padding: 9px 12px; box-sizing: content-box; border-radius: 12px; background: #192c3a; }
+.pf-logo img { width: 74px; }
+.pf-venture img { height: 74px; }
+
+.page-hero.has-art { overflow: hidden; background: url('media/art/swirl.webp') center / cover no-repeat, radial-gradient(90% 120% at 70% 35%, #b00b39, #93032e 45%, #5c0117); isolation: isolate; }
+.page-hero.has-art::before { content: attr(data-word); position: absolute; z-index: -1; right: -0.04em; bottom: 0.16em; font: 800 clamp(8rem, 27vw, 27rem)/0.8 var(--display); letter-spacing: -0.06em; text-transform: uppercase; color: #6d001f; pointer-events: none; }
+.page-hero.has-art[data-word="Founder"]::before { font-size: 17.5vw; }
+.hero-art { position: absolute; z-index: -1; right: 6%; bottom: 13%; height: 76%; width: auto; max-width: none; }
+.hero-art.is-piece { right: 3%; bottom: -4%; height: 92%; }
+.hero-art.is-vinyl { right: -5%; bottom: auto; top: 0; height: 88%; }
+main > section.page-hero.has-art .page-pill { align-self: flex-start; background: none !important; box-shadow: none !important; padding: 0; display: grid; grid-template-columns: 1fr; justify-items: start; gap: clamp(14px, 2vw, 26px); text-align: left; border-radius: 0; }
+main > section.page-hero.has-art .hero-logo { height: clamp(70px, 8vw, 124px); width: auto; }
+main > section.page-hero.has-art .wordmark { text-align: left; font-size: clamp(2.5rem, 6vw, 6.2rem); text-shadow: none; max-width: 9em; }
+main > section.page-hero.has-art .page-sub { margin-left: 0; text-align: left; color: #f5ebd0; max-width: 32rem; }
+@media (max-width: 820px) {
+  main > section.page-hero.has-art { padding-top: 26px; }
+  main > section.page-hero.has-art .page-sub { margin-bottom: 270px; }
+  .hero-art, .hero-art.is-piece, .hero-art.is-vinyl { top: auto; right: -2%; bottom: 74px; height: 290px; }
+  .hero-art.is-vinyl { right: -26%; bottom: 60px; height: 310px; }
+  .hero-art.is-piece { right: 4%; }
+  .page-hero.has-art::before, .page-hero.has-art[data-word="Founder"]::before { font-size: 34vw; bottom: 128px; right: auto; left: -0.05em; }
+  .page-hero.has-art[data-word="Founder"]::before { font-size: 24vw; }
+}
+
+.wall-banner { position: relative; overflow: hidden; display: grid; justify-items: start; align-content: center; gap: clamp(18px, 2.4vw, 34px); min-height: clamp(420px, 40vw, 620px); margin-bottom: clamp(46px, 5vw, 76px); padding: clamp(26px, 5vw, 80px); border-radius: 28px; background: url('media/art/swirl.webp') center / cover no-repeat, radial-gradient(90% 120% at 70% 35%, #b80d3d, #93032e 50%, #4a0014); isolation: isolate; }
+.wall-banner::before { content: 'MAFIA'; position: absolute; z-index: -2; right: -0.05em; bottom: -0.14em; font: 800 clamp(9rem, 27vw, 27rem)/0.8 var(--display); letter-spacing: -0.06em; color: #66001c; }
+.wall-horse { position: absolute; z-index: -1; right: 4%; top: 4%; height: 88%; width: auto; max-width: none; }
+.wall-logos { display: flex; align-items: center; gap: clamp(18px, 2vw, 30px); }
+.wall-logos img { width: auto; height: clamp(58px, 6vw, 88px); }
+.wall-logos img + img { padding-left: clamp(18px, 2vw, 30px); border-left: 1.5px solid rgba(253, 171, 71, 0.6); height: clamp(66px, 6.8vw, 100px); }
+.wall-banner h2 { font: 800 clamp(2.1rem, 4.9vw, 4.6rem)/1 var(--display); letter-spacing: -0.045em; }
+.wall-banner h2 span { display: block; margin: 0.02em 0 0 0.7em; font: 400 1.32em/1 'Mr Dafoe', 'DM Serif Display', Georgia, serif; letter-spacing: 0; color: #ecc98d; rotate: -4deg; white-space: nowrap; }
+.poster-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 52px; }
+.poster-wall img { aspect-ratio: 4 / 5; object-fit: cover; }
+.poster-wall li:nth-child(5) { --r: 1.4deg; } .poster-wall li:nth-child(6) { --r: -1.8deg; --y: 10px; }
+@media (max-width: 1100px) { .poster-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .wall-banner { align-content: end; min-height: 600px; padding: 24px; } .wall-horse { right: -6%; top: 13%; height: 46%; } .wall-logos { position: absolute; left: 24px; top: 24px; } .wall-banner h2 { font-size: 10vw; } .wall-banner h2 span { margin-left: 0; font-size: 12.4vw; } }
+html { overflow-x: clip; }

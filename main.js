@@ -1,6 +1,6 @@
-import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261228c';
-import * as S from './stickers.js?v=20261228c';
-import { mountSky, doodle } from './doodles.js?v=20261228c';
+import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261228d';
+import * as S from './stickers.js?v=20261228d';
+import { mountSky, doodle } from './doodles.js?v=20261228d';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -787,7 +787,7 @@ async function startPayment(card, bookingId) {
       order_id: order.order_id,
       name: 'The Founder Mafia',
       description: `TFM Community membership · ${bookingId}`,
-      image: new URL('img/tfm-logo.png', location.href).href,
+      image: new URL('img/tfm-badge.png', location.href).href,
       prefill: order.prefill,
       notes: { booking_id: bookingId },
       theme: { color: '#93032e' },
@@ -872,7 +872,7 @@ function showTicket(card, t) {
     <p class="ticket-note"><b>Your membership is confirmed.</b> Take a screenshot of this pass — show it at the door.</p>
     <article class="e-ticket" aria-label="Your membership pass">
       <div class="e-ticket-main">
-        <header><img src="img/tfm-logo.png" alt="" width="44" height="43"><div><b>The Founder Mafia</b><span>Admit one founder</span></div></header>
+        <header><img src="img/tfm-badge.png" alt="" width="44" height="43"><div><b>The Founder Mafia</b><span>Admit one founder</span></div></header>
         <p class="e-ticket-event">${esc(d.event)}</p>
         <p class="e-ticket-name">${esc(d.name)}</p>
         <dl>
@@ -929,7 +929,7 @@ async function saveTicket(d) {
   [[x, py], [x + w, py]].forEach(([cx, cy]) => { g.beginPath(); g.arc(cx, cy, 34, 0, Math.PI * 2); g.fill(); });
   g.strokeStyle = 'rgba(21,21,21,.35)'; g.setLineDash([16, 14]); g.lineWidth = 4;
   g.beginPath(); g.moveTo(x + 50, py); g.lineTo(x + w - 50, py); g.stroke(); g.setLineDash([]);
-  const logo = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = 'img/tfm-logo.png'; });
+  const logo = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = 'img/tfm-badge.png'; });
   if (logo) g.drawImage(logo, x + 60, y + 60, 120, 117);
   const T = (text, tx, ty, font, color, align = 'left', spacing = 0) => { g.font = font; g.fillStyle = color; g.textAlign = align; if ('letterSpacing' in g) g.letterSpacing = `${spacing}px`; g.fillText(text, tx, ty); };
   T('THE FOUNDER MAFIA', x + 210, y + 118, '800 44px Poppins, sans-serif', '#151515', 'left', 1);

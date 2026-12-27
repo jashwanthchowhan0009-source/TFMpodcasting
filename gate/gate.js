@@ -1,7 +1,7 @@
 // TFM Gate — scans Conclave passes at the entrance.
 // Every scan is decided by the server, so two gates can't let the same pass in twice. If the network drops,
 // the guest list saved on this phone decides, and those entries are sent as soon as the connection is back.
-import { booking } from '../content.js?v=20261228c';
+import { booking } from '../content.js?v=20261228d';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
