@@ -1,7 +1,7 @@
 // TFM Startup Conclave — registration portal.
 // Prices, date and venue live in content.js → conclave. The server keeps its own price list
 // (backend/apps-script.gs → CONCLAVE_PRICES), so change both together.
-import { booking, conclave as EV } from './content.js?v=20261228g';
+import { booking, conclave as EV } from './content.js?v=20261228h';
 import qrcode from './vendor/qrcode.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -378,6 +378,8 @@ async function pay() {
       state.id = r.id; state.key = r.key;
       store.set('tfm-conclave-open', { id: r.id, key: r.key, at: Date.now() });
     }
+    // on a phone, Razorpay's window opens the UPI app directly; a QR on the same screen can't be scanned
+    if (isPhone) { await openCheckout(say, lock); return; }
     say('Preparing your payment QR…');
     const q = await send('conclave-qr', me());
     if (q.paid) { issue(q.pass); return; }
@@ -420,6 +422,9 @@ function payPanel(q) {
     </div>
     <p class="status" role="status"></p>
     <p class="fine">Payment through Razorpay. This QR works once and is valid for <b data-left></b>. Keep this page open; your pass appears here.${state.id ? ` Registration ID: ${esc(state.id)}` : ''}</p>`;
+  // Razorpay's picture is a tall poster; show just the card with the QR on it
+  const poster = $('.payqr-pic img', box);
+  if (poster) { const trim = () => { if (Math.abs(poster.naturalHeight / poster.naturalWidth - 1644 / 674) < .02) poster.parentElement.classList.add('is-poster'); }; if (poster.complete) trim(); poster.onload = trim; }
   $('h2', box).focus({ preventScroll: true });
   const y = box.getBoundingClientRect().top + scrollY - 16; if (scrollY > y) scrollTo(0, y);
   if (PREVIEW) { $('[data-left]', box).textContent = '20:00'; $('[data-fake]', box).onclick = () => issue({ ...cardData(), id: 'C-SAMPLE-0000', sample: true }); return; }
