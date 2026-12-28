@@ -55,6 +55,7 @@ function doPost(e) {
     if (route === 'conclave-verify') return json(conclaveVerify(data));
     if (route === 'conclave-pass') return json(conclavePass(data));
     if (route === 'conclave-qr') return json(conclaveQr(data));
+    if (route === 'conclave-health') return json(conclaveHealth());
     if (route === 'conclave-open') return json(conclaveOpen());
     if (route === 'conclave-status') return json(conclaveStatus(data));
     if (route === 'gate-login') return json(gateLogin(data));
@@ -374,6 +375,7 @@ const CONCLAVE_PRICES = { attendee: 499, vip: 2999, startup: 10000, food: 10000,
 // How many can be sold. A stall counts once, however many people work it.
 const CONCLAVE_LIMITS = { attendee: 3500, vip: 150, startup: 50, food: 5, pitch: 15 };
 const CONCLAVE_NAMES = { attendee: 'Attendee Pass', vip: 'VIP Entry', startup: 'Startup Stall', food: 'Food Stall', pitch: 'Startup Pitching' };
+const CONCLAVE_VERSION = '28 Dec, limits';
 const CONCLAVE_EVENT = 'TFM Startup Conclave 2027';
 const CONCLAVE_URL = 'https://thefoundermafia.com/conclave.html';
 const CONCLAVE_TAB = 'Conclave registrations';
@@ -401,7 +403,7 @@ const CONCLAVE_REQUIRED = {
 function setupConclave() {
   rzpKeys();
   const props = PropertiesService.getScriptProperties();
-  if (!props.getProperty('CONCLAVE_SECRET')) props.setProperty('CONCLAVE_SECRET', Utilities.getUuid() + Utilities.getUuid());
+  conclaveSecret();
   if (!props.getProperty('GATE_CODE')) props.setProperty('GATE_CODE', Utilities.getUuid().replace(/-/g, '').slice(0, 8).toUpperCase());
   conclaveSheet().getRange(1, 1, 1, CC.length).setValues([CC.map((c) => c[1])]).setFontWeight('bold');
   gateLog();
@@ -540,9 +542,31 @@ function conclaveRow(sheet, r, v) {
   return o;
 }
 
-const conclaveSig = (id) => hmacHex('conclave|' + id, PropertiesService.getScriptProperties().getProperty('CONCLAVE_SECRET')).slice(0, 16);
+// Signs every pass and payment link. Made once, the first time it is needed. Never change or delete it: old passes would stop working.
+function conclaveSecret() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('CONCLAVE_SECRET')) props.setProperty('CONCLAVE_SECRET', Utilities.getUuid() + Utilities.getUuid());
+  return props.getProperty('CONCLAVE_SECRET');
+}
+
+/** Is everything ready? Answers yes or no for each part; no keys or guest details. */
+function conclaveHealth() {
+  const cache = CacheService.getScriptCache(), had = cache.get('conclave-health');
+  if (had) return JSON.parse(had);
+  const out = { ok: true, version: CONCLAVE_VERSION };
+  const check = (k, f) => { try { out[k] = f(); } catch (err) { console.error('health', k, err); out[k] = false; } };
+  check('sheet', () => conclaveSheet().getMaxColumns() >= CC.length);
+  check('setup', () => ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === 'reconcileConclave'));
+  check('mail', () => MailApp.getRemainingDailyQuota() > 0);
+  check('live', () => /^rzp_live_/.test(rzpKeys().id));
+  check('razorpay', () => rzp('get', '/orders?count=1', null, rzpKeys()).ok);
+  cache.put('conclave-health', JSON.stringify(out), 60);
+  return out;
+}
+
+const conclaveSig = (id) => hmacHex('conclave|' + id, conclaveSecret()).slice(0, 16);
 // Only the browser that registered gets this key, so nobody can open someone else's payment or pass by guessing an ID.
-const conclaveKey = (id) => hmacHex('pay|' + id, PropertiesService.getScriptProperties().getProperty('CONCLAVE_SECRET')).slice(0, 24);
+const conclaveKey = (id) => hmacHex('pay|' + id, conclaveSecret()).slice(0, 24);
 const conclaveMine = (data) => { const row = conclaveFind(data.id); return row && safeEqual(conclaveKey(row.id), String(data.key || '')) ? row : null; };
 const conclavePayable = (row) => row.status === 'Pending';
 const CONCLAVE_NOT_YET = { ok: false, error: 'This registration isn’t open for payment. Please call us with your registration ID.' };
