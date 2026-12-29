@@ -1,7 +1,7 @@
 // TFM Startup Conclave — registration portal.
 // Prices, date and venue live in content.js → conclave. The server keeps its own price list
 // (backend/apps-script.gs → CONCLAVE_PRICES), so change both together.
-import { booking, conclave as EV } from './content.js?v=20261228h';
+import { booking, conclave as EV } from './content.js?v=20261229a';
 import qrcode from './vendor/qrcode.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -12,6 +12,7 @@ const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 const SITE = 'https://thefoundermafia.com/conclave.html';
 // /conclave?preview walks the whole flow without saving or paying and ends on a pass marked SAMPLE.
 const PREVIEW = new URLSearchParams(location.search).has('preview');
+const CLOSED = !!EV.opens && !PREVIEW; // content.js → conclave.opens
 
 /* ── what each pass is, and what we need to know ── */
 
@@ -208,22 +209,24 @@ function soldOut(id) {
 function viewGates() {
   const li = (g) => list(g).map((t) => `<li>${esc(t.name)}${full.has(t.id) ? ' <em>Full</em>' : ''}</li>`).join('');
   const art = (ps) => ps.map(([p, h, x]) => `<img src="media/conclave/${p}.webp" alt="" width="560" height="1064" style="height:${h}%;right:${x}%">`).join('');
+  const soon = CLOSED && `Opens ${esc(EV.opens)}`;
+  const card = (g) => (soon ? '' : ` href="#${g}"`);
   show(`
-    <div class="head"><h1><i>Choose your</i> pass.</h1><p>${esc(EV.name)}, ${esc(EV.city)}. Are you coming to watch, or coming to present?</p></div>
+    <div class="head">${soon ? `<h1><i>Registrations open</i> ${esc(EV.opens)}.</h1><p>${esc(EV.name)}, ${esc(EV.city)}. Here’s what you’ll be able to register for.</p>` : `<h1><i>Choose your</i> pass.</h1><p>${esc(EV.name)}, ${esc(EV.city)}. Are you coming to watch, or coming to present?</p>`}</div>
     <div class="gates">
-      <a class="gate" href="#attend">
+      <a class="gate${soon ? ' is-soon' : ''}"${card('attend')}>
         <div class="gate-copy"><h2>Attendees Registration</h2><p>You’re in the audience. Listen to the pitches and talks, walk the stalls and meet founders.</p></div>
         <ul class="gate-list" aria-label="Passes inside">${li('attend')}</ul>
-        <span class="btn gate-go">I’m attending ${arrow}</span>
+        <span class="btn gate-go">${soon || `I’m attending ${arrow}`}</span>
         <div class="gate-art" aria-hidden="true">${art([['queen', 116, 2], ['pawn', 98, 40]])}</div>
       </a>
-      <a class="gate is-sand" href="#participate">
+      <a class="gate is-sand${soon ? ' is-soon' : ''}"${card('participate')}>
         <div class="gate-copy"><h2>Participation &amp; Presenters</h2><p>You’re part of the show. Book a stall or pitch your startup.</p></div>
         <ul class="gate-list" aria-label="Options inside">${li('participate')}</ul>
-        <span class="btn gate-go">I’m taking part ${arrow}</span>
+        <span class="btn gate-go">${soon || `I’m taking part ${arrow}`}</span>
         <div class="gate-art" aria-hidden="true">${art([['knight', 104, 1], ['king', 116, 35]])}</div>
       </a>
-    </div>`, 'Choose your pass');
+    </div>`, soon ? `Registrations open ${EV.opens}` : 'Choose your pass');
 }
 
 function viewCats(g) {
@@ -567,6 +570,7 @@ function route(e) {
   const reg = h.match(/^register\/(\w+)$/);
   if (h.startsWith('pass=')) viewPass(h.slice(5));
   else if (h.startsWith('pay=')) viewPay(h.slice(4));
+  else if (CLOSED) viewGates(); // passes and private pay links above still work
   else if (reg && Object.hasOwn(TYPES, reg[1])) (full.has(reg[1]) ? soldOut : viewForm)(reg[1]);
   else if (reg) viewCats('participate');
   else if (Object.hasOwn(GATES, h)) viewCats(h);
@@ -577,7 +581,7 @@ addEventListener('hashchange', route);
 route();
 
 (async () => {
-  if (PREVIEW) return;
+  if (PREVIEW || CLOSED) return;
   try {
     const r = await send('conclave-open');
     if (!r.ok || !r.full.length) return;
