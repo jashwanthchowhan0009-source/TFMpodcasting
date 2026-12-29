@@ -45,7 +45,7 @@ export const conclave = {
   date: '30 January 2027',
   city: 'Hyderabad',
   venue: '',               // fill in when confirmed; it then appears on every pass
-  opens: '5 January',      // registrations are closed and the page shows this date. Set to '' to open them (it does not open by itself)
+  opens: '4 January',      // registrations are closed and the page shows this date. Set to '' to open them (it does not open by itself)
   prices: { attendee: 499, vip: 2999, startup: 10000, food: 10000, pitch: 8000 },
 };
 

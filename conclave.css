@@ -232,6 +232,4 @@ main { flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: clamp(1
 .payqr-pic.is-poster img { position: absolute; left: -23.6%; top: -85.3%; width: 147.2%; max-width: none; border-radius: 0; }
 
 /* before registrations open */
-.gate.is-soon { cursor: default; }
-.gate.is-soon .btn { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; transform: none; }
-.gate.is-soon:hover .gate-art img { transform: none; }
+.cat.is-full .btn { font-size: .95rem; }
