@@ -1,7 +1,7 @@
 // TFM Startup Conclave — registration portal.
 // Prices, date and venue live in content.js → conclave. The server keeps its own price list
 // (backend/apps-script.gs → CONCLAVE_PRICES), so change both together.
-import { booking, conclave as EV } from './content.js?v=20261229b';
+import { booking, conclave as EV } from './content.js?v=20261230a';
 import qrcode from './vendor/qrcode.js';
 
 const $ = (s, r = document) => r.querySelector(s);

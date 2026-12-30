@@ -2086,3 +2086,37 @@ html { overflow-x: clip; }
 body .topbar { background: #151515 !important; }
 @media (max-width: 820px) { .topbar.is-open .nav-pills, .topbar .nav-pills.is-open { background: #151515 !important; } }
 .site-footer.pro-foot { background: #151515 !important; }
+
+/* ── Dec 30: static hero art, clean half-disc record, big word sits above the moving band ── */
+.hero-logo, .hero-art { transform: none !important; will-change: auto; }
+@media (min-width: 821px) {
+  main > section.page-hero.has-art { padding-bottom: 34px; }
+  .page-hero.has-art::before, .page-hero.has-art[data-word="Founder"]::before { right: auto; left: max(var(--gutter), 28px); bottom: 152px; font-size: 11.2vw; }
+  .hero-art.is-vinyl { top: 84px; bottom: auto; right: 0; height: calc(100% - 84px - 172px); width: auto; }
+  .page-hero.has-art:not([data-word="Founder"])::before { left: auto; right: 3%; }
+}
+@media (max-width: 820px) {
+  .hero-art.is-vinyl { top: auto; right: 0; bottom: 104px; height: 280px; width: auto; }
+  .page-hero.has-art::before, .page-hero.has-art[data-word="Founder"]::before { bottom: 102px; left: 14px; right: auto; }
+  .page-hero.has-art[data-word="Founder"]::before { font-size: 19vw; }
+}
+
+/* posters, one per Home section */
+.sec-poster { margin: 0; position: relative; rotate: var(--r, -2deg); }
+.sec-poster::after { content: ''; position: absolute; left: 50%; top: -14px; width: 78px; height: 28px; margin-left: -39px; background: rgba(245, 235, 208, 0.85); rotate: -4deg; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15); }
+.sec-poster img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; box-shadow: 0 0 0 5px #f5ebd0, 12px 14px 0 5px rgba(21, 8, 12, 0.45); }
+.sec-poster.is-crew img { aspect-ratio: 3 / 4; }
+.has-poster:nth-of-type(even) .sec-poster { --r: 2deg; }
+@media (min-width: 1000px) {
+  main > section.block.has-poster { display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 21vw, 320px); column-gap: clamp(36px, 5vw, 88px); align-content: center; align-items: start; }
+  .has-poster > * { grid-column: 1; }
+  .has-poster > .sec-poster { grid-column: 2; grid-row: 1 / span 6; margin-top: 18px; align-self: center; }
+  .has-poster .steps2d { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .has-poster .platforms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 999px) { .has-poster > .sec-poster { width: min(64%, 300px); margin: 0 auto 40px; } }
+.rules2d-art { padding-top: 40px; }
+.rules2d-art .sec-poster { width: clamp(220px, 24vw, 340px); --r: -2.5deg; }
+@media (max-width: 820px) { .rules2d-art .sec-poster { width: min(64%, 300px); } }
+.join-last .wall-banner { margin-bottom: 0; }
+@media (min-width: 1000px) { .has-poster .platforms li:nth-child(3) { border-left: 0; } .has-poster .platforms li:nth-child(n+3) { border-top: 1px solid rgba(245, 235, 208, 0.12); } }

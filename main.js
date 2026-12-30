@@ -1,6 +1,6 @@
-import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261229b';
-import * as S from './stickers.js?v=20261229b';
-import { mountSky, doodle } from './doodles.js?v=20261229b';
+import { links, applicationsOpen, season, table, tracks, episodes, meetups, faqs, lastUpdate, payment, company, team, booking } from './content.js?v=20261230a';
+import * as S from './stickers.js?v=20261230a';
+import { mountSky, doodle } from './doodles.js?v=20261230a';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -215,7 +215,7 @@ function chrome() {
     menu.textContent = open ? 'Close' : 'Menu';
   });
 
-  const socials = [['instagram', 'Insta'], ['linkedin', 'Linkd'], ['youtube', 'YouTube'], ['spotify', 'Spotify']];
+  const socials = [['instagram', 'Instagram'], ['youtube', 'YouTube'], ['x', 'X'], ['linkedin', 'LinkedIn'], ['spotify', 'Spotify']];
   $$('[data-socials]').forEach((el) => {
     el.innerHTML = socials.filter(([k]) => links[k])
       .map(([k, l]) => `<a class="pill" href="${safeUrl(links[k])}" target="_blank" rel="noopener">${l}</a>`).join('');
@@ -377,7 +377,7 @@ function mountHome() {
     }).join('');
   }
   const pl = $('#platforms');
-  if (pl) pl.innerHTML = [['youtube', 'YouTube', 'Full episodes'], ['spotify', 'Spotify', 'Listen on the go'], ['instagram', 'Instagram', 'Clips and moments'], ['linkedin', 'LinkedIn', 'Founder notes']].map(([k, n, d]) => {
+  if (pl) pl.innerHTML = [['youtube', 'YouTube', '@thefoundermafia'], ['instagram', 'Instagram', '@thefoundermafia_'], ['x', 'X', '@thefoundermafia'], ['linkedin', 'LinkedIn', 'The Founder Mafia']].map(([k, n, d]) => {
     const u = safeUrl(links[k]);
     return `<li>${u ? `<a href="${u}" target="_blank" rel="noopener">` : '<span class="is-soon">'}<b>${n}</b><small>${u ? d : 'Coming soon'}</small><i aria-hidden="true">${u ? '↗' : '·'}</i>${u ? '</a>' : '</span>'}</li>`;
   }).join('');

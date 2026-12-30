@@ -4,10 +4,11 @@
 // ─────────────────────────────────────────────────────────────
 
 export const links = {
-  youtube: '',      // e.g. 'https://youtube.com/@thefoundermafia'
+  youtube: 'https://www.youtube.com/@thefoundermafia',
   spotify: '',      // e.g. 'https://open.spotify.com/show/...'
-  instagram: '',    // e.g. 'https://instagram.com/thefoundermafia'
-  linkedin: '',     // e.g. 'https://linkedin.com/company/thefoundermafia'
+  instagram: 'https://www.instagram.com/thefoundermafia_/',
+  x: 'https://x.com/thefoundermafia',
+  linkedin: 'https://www.linkedin.com/company/145557183/',
   whatsapp: '',     // community invite link
   trailer: '',      // YouTube link to the show trailer (opens when the TV is clicked)
   trailerVideo: 'media/intro-720.mp4', // intro video that loops inside the TV, e.g. 'media/intro.mp4' (MP4, muted, no audio needed)
@@ -106,7 +107,7 @@ export const faqs = [
 ]
 
 // Shown in the footer as "Last update".
-export const lastUpdate = '28 Dec 2026';
+export const lastUpdate = '30 Dec 2026';
 
 // About Us page: the team. Add one entry per person.
 // `photo` is optional, e.g. 'media/team-ravi.jpg'. Without one, the card shows their initials.

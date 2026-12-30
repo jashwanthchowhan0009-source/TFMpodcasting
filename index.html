@@ -24,7 +24,7 @@
   <link rel="preload" href="fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/intro-poster.jpg" as="image">
-  <link rel="stylesheet" href="styles.css?v=20261229b">
+  <link rel="stylesheet" href="styles.css?v=20261230a">
   <script>
     /* Loader failsafe. Runs before anything else and does not depend on main.js:
        if the page has not revealed itself after 13 s, or a script/stylesheet fails to load,
@@ -118,7 +118,7 @@
         </div>
         <div class="hero-side">
           <p class="hero-sub">Long-form conversations with the people building India’s next companies. One table, two microphones, no slides — hosted by Phanindra Aarav.</p>
-          <div class="hero-cta"><a class="btn-solid" href="#episodes">Latest episodes</a><a class="btn-text" href="about.html">About the show <span aria-hidden="true">→</span></a></div>
+          <div class="hero-cta"><a class="btn-solid" href="enter.html">Join TFM</a><a class="btn-text" href="about.html">About the show <span aria-hidden="true">→</span></a></div>
         </div>
       </div>
       <div class="scallop" aria-hidden="true"><div class="marquee"><ul><li>Podcast</li><li>Founder family</li><li>Not a course</li><li>Not an accelerator</li><li>Live sit-downs</li><li>On the record</li><li>Numbers, not adjectives</li><li>No slides</li></ul><ul><li>Podcast</li><li>Founder family</li><li>Not a course</li><li>Not an accelerator</li><li>Live sit-downs</li><li>On the record</li><li>Numbers, not adjectives</li><li>No slides</li></ul></div></div>
@@ -136,18 +136,11 @@
       </div>
     </section>
 
-    <section class="block desk sec" id="episodes" aria-labelledby="episodesTitle" data-scene="Episodes">
-      <div class="sec-head">
-        <p class="eyebrow"><span>01</span>Latest episodes</p>
-        <h2 class="sec-title" id="episodesTitle">New from the table.</h2>
-        <a class="sec-link" href="community.html">Follow the show <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="ep-grid" id="episodeGrid"></div>
-    </section>
 
-    <section class="block desk sec is-sand" aria-labelledby="whyTitle" data-scene="Why we exist">
+    <section class="block desk sec has-poster is-sand" aria-labelledby="whyTitle" data-scene="Why we exist">
+      <figure class="sec-poster"><img src="media/posters/tfm-poster-knight.jpg" width="1080" height="1350" loading="lazy" decoding="async" alt="Poster: a halftone chess knight with the words The Founder Mafia, a cult for startups, mafia of founders"></figure>
       <div class="sec-head">
-        <p class="eyebrow"><span>02</span>Why we exist</p>
+        <p class="eyebrow"><span>01</span>Why we exist</p>
         <h2 class="sec-title statement" id="whyTitle">We sit across the table from India’s founders to find out what the pitch deck leaves out.</h2>
       </div>
       <dl class="stats">
@@ -157,9 +150,10 @@
       </dl>
     </section>
 
-    <section class="block desk sec" aria-labelledby="howTitle" data-scene="How it works">
+    <section class="block desk sec has-poster" aria-labelledby="howTitle" data-scene="How it works">
+      <figure class="sec-poster"><img src="media/posters/tfm-poster-seat.jpg" width="1080" height="1350" loading="lazy" decoding="async" alt="Poster: rows of red cinema seats with the words a seat at the table"></figure>
       <div class="sec-head">
-        <p class="eyebrow"><span>03</span>How it works</p>
+        <p class="eyebrow"><span>02</span>How it works</p>
         <h2 class="sec-title" id="howTitle">How a sit-down works.</h2>
         
       </div>
@@ -171,49 +165,43 @@
       </ol>
     </section>
 
-    <section class="block desk sec" aria-labelledby="tracksTitle" data-scene="Three tracks">
+    <section class="block desk sec has-poster" aria-labelledby="tracksTitle" data-scene="Three tracks">
+      <figure class="sec-poster"><img src="media/posters/tfm-poster-real-talk.jpg" width="1080" height="1350" loading="lazy" decoding="async" alt="Poster: host Phanindra Aarav split by a torn paper strip, with the words real talk"></figure>
       <div class="sec-head">
-        <p class="eyebrow"><span>04</span>Three tracks</p>
+        <p class="eyebrow"><span>03</span>Three tracks</p>
         <h2 class="sec-title" id="tracksTitle">Follow the track you’re building in.</h2>
         
       </div>
       <div class="tracks" id="tracks"></div>
     </section>
 
-    <section class="block desk sec" aria-labelledby="listenTitle" data-scene="Listen">
+    <section class="block desk sec has-poster" aria-labelledby="listenTitle" data-scene="Listen">
+      <figure class="sec-poster"><img src="media/posters/tfm-poster-climb.jpg" width="1080" height="1350" loading="lazy" decoding="async" alt="Poster: a snow-covered mountain peak with the words the climb"></figure>
       <div class="sec-head">
-        <p class="eyebrow"><span>05</span>Listen, watch, follow</p>
+        <p class="eyebrow"><span>04</span>Listen, watch, follow</p>
         <h2 class="sec-title statement" id="listenTitle">Season 01 is in production. Follow along wherever you are.</h2>
         
       </div>
       <ul class="platforms" id="platforms"></ul>
     </section>
 
-    <section class="block desk sec" id="posters" aria-labelledby="postersTitle" data-scene="Poster wall">
+
+    <section class="block desk sec rules2d" aria-labelledby="rulesTitle" data-scene="House rules">
+      <div class="rules2d-grid">
+        <div class="rules2d-art"><figure class="sec-poster is-crew"><img src="media/posters/tfm-poster-crew.jpg" width="1080" height="1440" loading="lazy" decoding="async" alt="Poster: The Founder Mafia, the crew. Phanindra Aarav, Vamshi Mallam, Jashwanth and Arjun Sabavath"></figure></div>
+        <div>
+          <p class="eyebrow"><span>05</span>House rules</p>
+          <h2 class="sec-title" id="rulesTitle">On the record.</h2>
+          <ol class="house-rules"><li>Nothing is off the record unless you say so.</li><li>Numbers, not adjectives.</li><li>Failures get as much airtime as the wins.</li><li>Every guest leaves one lesson for the next founder.</li></ol>
+        </div>
+      </div>
+    </section>
+    <section class="block desk sec join-last" aria-labelledby="postersTitle" data-scene="Join the family">
       <div class="wall-banner">
         <img class="wall-horse" src="media/art/horse.svg" alt="" width="320" height="300" loading="lazy">
         <div class="wall-logos"><img src="img/tfm-logo-red.svg" alt="TFM" width="500" height="323"><img src="media/av-logo.svg" alt="A&amp;V Venture House Pvt Ltd" width="362" height="237"></div>
         <h2 id="postersTitle">A cult for startups, <span>mafia of founders.</span></h2>
         <a class="btn-solid" href="community.html">Join the family</a>
-      </div>
-      <ul class="poster-wall">
-        <li><figure><img src="media/posters/tfm-poster-knight.jpg" width="1080" height="1350" loading="lazy" decoding="async" alt="Poster: a halftone chess knight on burgundy with the words The Founder Mafia, a cult for startups, Mafia of founders"><figcaption>The Founder Mafia</figcaption></figure></li>
-        <li><figure><img src="media/posters/tfm-poster-seat.jpg" width="1080" height="1350" loading="lazy" decoding="async" alt="Poster: rows of red cinema seats with the words a seat at the table"><figcaption>A seat at the table</figcaption></figure></li>
-        <li><figure><img src="media/posters/tfm-poster-real-talk.jpg" width="1080" height="1350" loading="lazy" decoding="async" alt="Poster: close-up of host Phanindra Aarav split by a torn paper strip, with the words real talk"><figcaption>Real talk</figcaption></figure></li>
-        <li><figure><img src="media/posters/tfm-poster-climb.jpg" width="1080" height="1350" loading="lazy" decoding="async" alt="Poster: a snow-covered mountain peak with the words the climb and every empire starts with one"><figcaption>The climb</figcaption></figure></li>
-        <li><figure><img src="media/posters/tfm-poster-horse.jpg" width="1080" height="1350" loading="lazy" decoding="async" alt="Poster: a gold ink horse running over the word MAFIA, with the line a cult for startups, mafia of founders"><figcaption>Run with us</figcaption></figure></li>
-        <li><figure><img src="media/posters/tfm-poster-crew.jpg" width="1080" height="1440" loading="lazy" decoding="async" alt="Poster: The Founder Mafia, the crew. Phanindra Aarav, Vamshi Mallam, Jashwanth and Arjun Sabavath"><figcaption>The crew</figcaption></figure></li>
-      </ul>
-    </section>
-
-    <section class="block desk sec rules2d" aria-labelledby="rulesTitle" data-scene="House rules">
-      <div class="rules2d-grid">
-        <div class="rules2d-art" aria-hidden="true"><span class="rules-coin" data-doodle="coin"></span></div>
-        <div>
-          <p class="eyebrow"><span>06</span>House rules</p>
-          <h2 class="sec-title" id="rulesTitle">On the record.</h2>
-          <ol class="house-rules"><li>Nothing is off the record unless you say so.</li><li>Numbers, not adjectives.</li><li>Failures get as much airtime as the wins.</li><li>Every guest leaves one lesson for the next founder.</li></ol>
-        </div>
       </div>
     </section>
   </main>
@@ -267,6 +255,6 @@
     <button class="round" type="button" aria-label="Scroll down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 
-  <script type="module" src="main.js?v=20261229b"></script>
+  <script type="module" src="main.js?v=20261230a"></script>
 </body>
 </html>
